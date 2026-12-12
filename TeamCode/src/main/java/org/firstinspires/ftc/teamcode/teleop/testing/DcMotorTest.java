@@ -5,11 +5,13 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+
 @Config
 @TeleOp(name="DcMotor Test", group="testing")
 public class DcMotorTest extends OpMode {
     DcMotorEx testMotor;
-    public static double power = 0;
+    public static double power = 0.5;
 
     @Override
     public void init() {
@@ -19,5 +21,6 @@ public class DcMotorTest extends OpMode {
     @Override
     public void loop() {
         testMotor.setPower(power);
+        telemetry.addData("RPM", testMotor.getVelocity(AngleUnit.DEGREES) / 360);
     }
 }

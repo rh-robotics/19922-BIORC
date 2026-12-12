@@ -1,0 +1,118 @@
+package org.firstinspires.ftc.teamcode.subsystems;
+
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.Servo;
+
+public class Launcher {
+    private Servo hood, selector, kicker;
+    private DcMotorEx launch;
+
+    public double hoodPos = 0;
+    public double selectorPos = 0;
+    public double launchPower = 0;
+
+    private int launchingPowerIndex = 1;
+    private boolean launching = false;
+
+    public Launcher(HardwareMap hardwareMap) {
+        launch = hardwareMap.get(DcMotorEx.class, "launcher");
+        hood = hardwareMap.get(Servo.class, "launchHood");
+        selector = hardwareMap.get(Servo.class, "launchActuator");
+        kicker = hardwareMap.get(Servo.class, "launchKicker");
+
+        launch.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        launch.setDirection(DcMotorSimple.Direction.REVERSE);
+    }
+
+    public void setLaunchingPower(int sel) {
+        launchingPowerIndex = sel;
+
+        updateLauncher();
+    }
+
+    public void increaseLaunchingPower() {
+        launchingPowerIndex ++;
+
+        if (launchingPowerIndex >= RobotConstants.launcherSpeeds.length) {
+            launchingPowerIndex = RobotConstants.launcherSpeeds.length - 1;
+        }
+
+        updateLauncher();
+    }
+
+    public void decreaseLaunchingPower() {
+        launchingPowerIndex --;
+
+        if (launchingPowerIndex < 0) {
+            launchingPowerIndex = 0;
+        }
+
+        updateLauncher();
+    }
+
+    public void setLaunching(boolean launching) {
+        this.launching = launching;
+
+        updateLauncher();
+    }
+
+    private void updateLauncher() {
+        if (launching) {
+            launch.setPower(RobotConstants.launcherSpeeds[launchingPowerIndex]);
+        } else {
+            launch.setPower(0);
+        }
+    }
+
+    public void setHood(int sel) {
+        hood.setPosition(RobotConstants.hoodPositions[sel]);
+    }
+
+    public void setHood(double pos) {
+        hood.setPosition(pos);
+    }
+
+    public void setSelector(int sel) {
+        selector.setPosition(RobotConstants.ballSizePositions[sel]);
+    }
+
+    public void setSelector(double pos) {
+        selector.setPosition(pos);
+    }
+
+    public void setKicker(int i) {
+        kicker.setPosition(RobotConstants.kickerPositions[i]);
+    }
+
+    public double getKickerPos() {
+        for (int i = 0; i < RobotConstants.kickerPositions.length; i++) {
+            if (RobotConstants.kickerPositions[i] == kicker.getPosition()) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    public double getLaunchPower() {
+        return launch.getPower();
+    }
+
+    public double getLaunchVelocity() {
+        return launch.getVelocity();
+    }
+
+    public boolean getLaunching() {
+        return launching;
+    }
+
+    public double getSelectorPos() {
+        return selector.getPosition();
+    }
+
+    public double getHoodPos() {
+        return hood.getPosition();
+    }
+}

@@ -137,6 +137,7 @@ public class ClubFair extends OpMode {
         light.setPosition(1);
         time.reset();
         captureProcessor.requestCapture();
+        telemetry.addLine("Photo Taken!");
     }
 
     @Override

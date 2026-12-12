@@ -3,15 +3,22 @@ package org.firstinspires.ftc.teamcode.teleop;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.teamcode.subsystems.Alliance;
+import org.firstinspires.ftc.teamcode.subsystems.Robot;
+
 @TeleOp(name = "Primary TeleOp")
 public class PrimaryTeleOp extends OpMode {
+    Robot robot;
+
     @Override
     public void init() {
-
+        robot = new Robot(
+                hardwareMap, telemetry, Alliance.BLUE);
     }
 
     @Override
     public void loop() {
-
+        robot.loop(gamepad1);
+        robot.printGameControls(telemetry);
     }
 }
