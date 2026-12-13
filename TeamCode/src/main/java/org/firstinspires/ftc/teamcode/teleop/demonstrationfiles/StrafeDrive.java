@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.teleop.demonstrationfiles;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
@@ -29,7 +30,7 @@ public class StrafeDrive extends OpMode {
         leftFront.setDirection(DcMotorEx.Direction.REVERSE);
         rightFront.setDirection(DcMotorEx.Direction.REVERSE);
         leftRear.setDirection(DcMotorEx.Direction.REVERSE);
-        rightRear.setDirection(DcMotorEx.Direction.REVERSE);
+        rightRear.setDirection(DcMotorEx.Direction.FORWARD);
 
         // Tell the driver the robot is ready
         telemetry.addData("Status", "Initialized");
@@ -53,9 +54,9 @@ public class StrafeDrive extends OpMode {
         double rightFPower;
         double leftBPower;
         double rightBPower;
-        double drive = -gamepad1.left_stick_x * 0.8;
-        double turn = gamepad1.left_stick_y * 0.6;
-        double strafe = -gamepad1.right_stick_x * 0.8;
+        double drive = gamepad1.left_stick_y * 0.8;
+        double turn = gamepad1.left_trigger - gamepad1.right_trigger;
+        double strafe = gamepad1.left_stick_x * 0.8;
 
         // Calculate drive power
         if (drive != 0 || turn != 0) {
@@ -65,9 +66,9 @@ public class StrafeDrive extends OpMode {
             rightBPower = Range.clip(drive - turn, -1.0, 1.0);
         } else if (strafe != 0) {
             // Strafing
-            leftFPower = strafe;
+            leftFPower = -strafe;
             rightFPower = strafe;
-            leftBPower = -strafe;
+            leftBPower = strafe;
             rightBPower = -strafe;
         } else {
             leftFPower = 0;
