@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.subsystems.RobotConstants;
 import org.firstinspires.ftc.teamcode.subsystems.lights.Direction;
 
+// Not really used right now
 public class StrafePod implements DrivePod {
     DcMotor pod;
     public StrafePod(HardwareMap hardwareMap, String name, boolean reversed) {

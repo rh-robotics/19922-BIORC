@@ -1,8 +1,8 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-public enum Hives {
+public enum Hive {
     BLUE_AUDIENCE,
-    BLUE_REAR,
+    BLUE_SCORING,
     RED_AUDIENCE,
-    RED_REAR
+    RED_SCORING
 }

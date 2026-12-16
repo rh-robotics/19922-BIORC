@@ -1,10 +1,18 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import android.sax.StartElementListener;
+
+import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.sun.source.doctree.StartElementTree;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.subsystems.drivetrain.DriveTrain;
+import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
+import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
+
+import java.util.List;
 
 public class Robot {
 //    private Camera camera;
@@ -15,20 +23,24 @@ public class Robot {
     private Transfer transfer;
 //    private Turret turret;
     private DriveTrain drive;
+    private Camera camera;
 
     public Robot(HardwareMap hardwareMap, Telemetry telemetry, Alliance alliance) {
         intake = new Intake(hardwareMap);
         launcher = new Launcher(hardwareMap);
         transfer = new Transfer(hardwareMap);
-        drive = new DriveTrain(hardwareMap);
+        camera = new Camera(hardwareMap, telemetry);
+        drive = new DriveTrain(hardwareMap, RobotConstants.TESTING_START_POSE);
+
+        gameConstants = new GameConstants(Alliance.TESTING);
     }
 
-    public void loop(Gamepad gamepad) {
+    public void loop(Gamepad gamepad, Telemetry telemetry) {
         // set drive
         double forward = gamepad.right_stick_y;
         double strafe = gamepad.right_stick_x;
         double turn = gamepad.right_trigger - gamepad.left_trigger;
-        drive.setStrafeDrive(forward, strafe, turn);
+        drive.updateTeleop(forward, strafe, turn);
 
         // set intake
         boolean intaking = gamepad.cross;
@@ -50,18 +62,15 @@ public class Robot {
         if (gamepad.rightBumperWasPressed()) { launcher.increaseLaunchingPower();}
         if (gamepad.leftBumperWasPressed()) { launcher.decreaseLaunchingPower();}
 
-        boolean kicker = gamepad.triangle;
-        if (kicker) {
-            launcher.setKicker(1);
-        } else {
-            launcher.setKicker(0);
-        }
-//        launcher.setKicker(kicker ? 1 : 0); // up, down; assumes there's no third position
-                
         // set transfer
         transfer.setRunning((intaking && !rejecting) || launching); // if launching or intaking, run transfer. transfer never runs backward, but this can be changed. wasn't sure.
 
         launcher.setLaunching(launching);
+
+        // test telemetry, just to keep things organized
+        printTesting(telemetry);
+
+        test(gamepad, telemetry);
     }
 
     public void printGameControls(Telemetry telemetry) {
@@ -69,11 +78,11 @@ public class Robot {
         telemetry.addLine("     Left Joystick Y: Forward/Back");
         telemetry.addLine("     Left Joystick X: Strafe");
         telemetry.addLine("     Triggers: Turn");
+        telemetry.addLine("     Auto-Aim (if applicable): D-Pad Up");
         telemetry.addLine("");
         telemetry.addLine("Launch: ");
         telemetry.addLine("     Launcher On: Circle");
         telemetry.addLine("     Launcher Off: Square");
-        telemetry.addLine("     Kicker: Triangle");
         telemetry.addLine("     Speed: Bumpers");
         telemetry.addLine("");
         telemetry.addLine("Intake: ");
@@ -90,5 +99,29 @@ public class Robot {
         telemetry.addLine("Intake Data");
         telemetry.addData("Is running", intake.running);
         telemetry.addData("Intake Velocity", intake.getVelocity());
+    }
+
+
+    // put testing things in here, just to keep things organized
+    public void test(Gamepad gamepad, Telemetry telemetry) {
+        if (gamepad.dpadUpWasPressed() && camera.canSeeHive(gameConstants.scorableHives) && drive.getMode() != Follower.Mode.FOLLOW) {
+            drive.autoAim(camera.getAprilTagClusters(gameConstants.scorableHives));
+        }
+    }
+
+    // put testing things in here, just to keep things organized
+    public void printTesting(Telemetry telemetry) {
+        telemetry.addData("Drive mode", drive.getMode());
+        telemetry.addData("Scorable hives", gameConstants.scorableHives[0].name());
+
+        List<AprilTagDetection> detections = camera.getDetections();
+        if (!detections.isEmpty()) {
+            telemetry.addData("Can see", camera.getDetections().get(0).toString());
+        }
+
+        AprilTagClusterDetection detectedCluster = camera.getAprilTagClusters(gameConstants.scorableHives);
+        if (detectedCluster != null) {
+            telemetry.addData("Can see (of scorable)", detectedCluster.metadata.name);
+        }
     }
 }

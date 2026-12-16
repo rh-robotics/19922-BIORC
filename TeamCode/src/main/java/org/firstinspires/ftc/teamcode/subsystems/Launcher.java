@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
 public class Launcher {
-    private Servo hood, selector, kicker;
+    private Servo hood, selector;
     private DcMotorEx launch;
 
     public double hoodPos = 0;
@@ -21,7 +21,6 @@ public class Launcher {
         launch = hardwareMap.get(DcMotorEx.class, "launcher");
         hood = hardwareMap.get(Servo.class, "launchHood");
         selector = hardwareMap.get(Servo.class, "launchActuator");
-        kicker = hardwareMap.get(Servo.class, "launchKicker");
 
         launch.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         launch.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -81,19 +80,6 @@ public class Launcher {
 
     public void setSelector(double pos) {
         selector.setPosition(pos);
-    }
-
-    public void setKicker(int i) {
-        kicker.setPosition(RobotConstants.kickerPositions[i]);
-    }
-
-    public double getKickerPos() {
-        for (int i = 0; i < RobotConstants.kickerPositions.length; i++) {
-            if (RobotConstants.kickerPositions[i] == kicker.getPosition()) {
-                return i;
-            }
-        }
-        return -1;
     }
 
     public double getLaunchPower() {
