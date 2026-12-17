@@ -44,23 +44,31 @@ public class Robot {
         } else {
             forward = gamepad.left_stick_y;
             strafe = gamepad.left_stick_x;
-            turn = gamepad.right_trigger - gamepad.left_trigger;
+            turn = gamepad.right_stick_x;
         }
 
         drive.updateTeleop(forward, strafe, turn);
 
+        if (gamepad.right_stick_button && gamepad.left_stick_button) {
+            drive.resetHeading(0);
+        }
+
         // set intake
-        boolean intaking = gamepad.cross;
         boolean rejecting = gamepad.dpad_down;
-        intake.setRunning(intaking);
+        intake.changeIntakeState(gamepad.crossWasPressed());
         intake.setReject(rejecting); // reject takes priority
+
+        if (gamepad.crossWasPressed() && !intake.isRunning()) { // jerk back at end of intaking
+            transfer.jerkBack(0.02);
+        }
 
         // set launcher
         boolean launching = launcher.getLaunching();
         if (gamepad.circle && !launching) {
+            transfer.jerkBack(0.2); // let the launcher speed up before shooting
             launcher.setLaunching(true);
             launching = true;
-        } else if (gamepad.square && launching) { // not launching takes priority
+        } else if ((gamepad.square && launching) || intake.isRunning()) { // not launching takes priority
             launcher.setLaunching(false);
             launching = false;
         }
@@ -70,21 +78,18 @@ public class Robot {
         if (gamepad.leftBumperWasPressed()) { launcher.decreaseLaunchingPower();}
 
         // set transfer
-        transfer.setRunning((intaking && !rejecting) || launching); // if launching or intaking, run transfer. transfer never runs backward, but this can be changed. wasn't sure.
-
-        if (!launching && (intaking || rejecting)) { // don't lock if launching. then, lock if intaking or rejecting
-            launcher.lockSelector();
-        }
+        transfer.setRunning((intake.isRunning() && !rejecting) || launching); // if launching or intaking, run transfer. transfer never runs backward, but this can be changed. wasn't sure.
 
         launcher.setLaunching(launching);
 
         // adjust hood pos
         launcher.changeHoodPos((gamepad.dpad_right ? 1 : 0) - (gamepad.dpad_left ? 1 : 0));
+        launcher.updateLauncher();
 
         // test telemetry, just to keep things organized
         printTesting(telemetry);
 
-        test(gamepad, telemetry);
+        test(gamepad);
     }
 
     public void printGameControls(Telemetry telemetry) {
@@ -97,15 +102,18 @@ public class Robot {
         } else {
             telemetry.addLine("     Left Joystick Y: Forward/Back");
             telemetry.addLine("     Left Joystick X: Strafe");
-            telemetry.addLine("     Triggers: Turn");
+            telemetry.addLine("     Right Joystick X: Turn");
         }
+
+        telemetry.addLine("     Both Joysticks Down: Reset Heading");
 
         telemetry.addLine("     Auto-Aim (if applicable): D-Pad Up");
         telemetry.addLine("");
         telemetry.addLine("Launch: ");
         telemetry.addLine("     Launcher On: Circle");
         telemetry.addLine("     Launcher Off: Square");
-        telemetry.addLine("     Speed: Bumpers");
+        telemetry.addLine("     Change Hood Pos: D-Pad L/R");
+        telemetry.addLine("     Change Launcher Speed: Bumpers");
         telemetry.addLine("");
         telemetry.addLine("Intake: ");
         telemetry.addLine("     Intake: Cross");
@@ -125,9 +133,19 @@ public class Robot {
 
 
     // put testing things in here, just to keep things organized
-    public void test(Gamepad gamepad, Telemetry telemetry) {
+    public void test(Gamepad gamepad) {
         if (gamepad.dpadUpWasPressed() && camera.canSeeHive(gameConstants.scorableHives) && drive.getMode() != Follower.Mode.FOLLOW) {
             drive.autoAim(camera.getAprilTagClusters(gameConstants.scorableHives));
+        }
+
+        if (gamepad.triangle) {
+            drive.turn(90);
+        }
+
+        if (gamepad.left_stick_button) {
+            launcher.lockSelector();
+        } else if (gamepad.right_stick_button) {
+            launcher.setSelector(0);
         }
     }
 
@@ -136,14 +154,11 @@ public class Robot {
         telemetry.addData("Drive mode", drive.getMode());
         telemetry.addData("Scorable hives", gameConstants.scorableHives[0].name());
 
-        List<AprilTagDetection> detections = camera.getDetections();
-        if (!detections.isEmpty()) {
-            telemetry.addData("Can see", camera.getDetections().get(0).toString());
-        }
-
         AprilTagClusterDetection detectedCluster = camera.getAprilTagClusters(gameConstants.scorableHives);
         if (detectedCluster != null) {
             telemetry.addData("Can see (of scorable)", detectedCluster.metadata.name);
+            telemetry.addData("Distance to AprilTag", camera.distanceToHive(detectedCluster));
+            telemetry.addData("Bearing to AprilTag", camera.angleToHive(detectedCluster));
         }
     }
 }

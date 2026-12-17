@@ -91,4 +91,12 @@ public class Camera {
         }
         return null;
     }
+
+    public double distanceToHive(AprilTagClusterDetection cluster) {
+        return Math.sqrt(Math.pow(cluster.rawPose.x, 2) + Math.pow(cluster.rawPose.y, 2));
+    }
+
+    public double angleToHive(AprilTagClusterDetection cluster) {
+        return cluster.ftcPose.bearing;
+    }
 }

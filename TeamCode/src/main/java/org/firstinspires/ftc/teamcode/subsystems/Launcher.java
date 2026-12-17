@@ -12,7 +12,6 @@ public class Launcher {
 
     public double hoodPos = 0;
     public double selectorPos = 0;
-    public double launchPower = 0;
 
     private int launchingPowerIndex = 1;
     private boolean launching = false;
@@ -58,13 +57,14 @@ public class Launcher {
         updateLauncher();
     }
 
-    private void updateLauncher() {
+    void updateLauncher() {
         setHood(hoodPos);
 
         if (launching) {
             setSelector(0); // pollen
             launch.setPower(RobotConstants.launcherSpeeds[launchingPowerIndex]);
         } else {
+            lockSelector();
             launch.setPower(0);
         }
     }
@@ -100,7 +100,7 @@ public class Launcher {
     }
 
     public double getLaunchPower() {
-        return launch.getPower();
+        return RobotConstants.launcherSpeeds[launchingPowerIndex];
     }
 
     public double getLaunchVelocity() {

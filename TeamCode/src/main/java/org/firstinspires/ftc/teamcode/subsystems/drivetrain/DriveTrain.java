@@ -10,8 +10,10 @@ import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
+import org.firstinspires.ftc.teamcode.subsystems.Robot;
 import org.firstinspires.ftc.teamcode.subsystems.RobotConstants;
 import org.firstinspires.ftc.teamcode.subsystems.pedro.Constants;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
@@ -42,8 +44,26 @@ public class DriveTrain {
     }
 
     public void updateTeleop(double forward, double lateral, double turn) {
-        follower.manual(forward, lateral, turn);
+        if (RobotConstants.usingFieldCentric) {
+            double[] updatedValues = fieldCentricValues(forward, lateral);
+            follower.manual(updatedValues[1], updatedValues[0], turn);
+        } else {
+            follower.manual(forward, lateral, turn);
+        }
         update();
+    }
+
+    public double[] fieldCentricValues(double y, double x) {
+        double heading = follower.pose().heading();
+
+        // matrix multiplication rotation
+        return new double[]
+                {x * Math.cos(heading) - y * Math.sin(heading),
+                x * Math.sin(heading) + y * Math.cos(heading)};
+    }
+
+    public void resetHeading(double heading) {
+        follower.setHeading(heading);
     }
 
     public void autoAim(AprilTagClusterDetection cluster) {
@@ -52,10 +72,8 @@ public class DriveTrain {
 
     // clockwise
     public void turn(double degrees) {
-        Pose base = p.of(0, 0, 0);
-        Pose turned = p.of(0, 0, degrees);
-
-        schedule(follow(follower, line(base, turned).linear(base, turned)));
+        Pose turnedPose = new Pose(follower.pose().x(), follower.pose().y(), follower.pose().heading() + degrees);
+        follower.hold(turnedPose);
     }
 
     public Pose getPose() {

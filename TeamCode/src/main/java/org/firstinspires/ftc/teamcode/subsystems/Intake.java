@@ -13,19 +13,25 @@ public class Intake {
         intake = hardwareMap.get(DcMotorEx.class, "intake");
     }
 
-    public void setRunning(boolean running) {
-        this.running = running;
-        if (running && !rejecting) {
-            intake.setPower(1);
-        } else {
-            intake.setPower(0);
+    public void changeIntakeState(boolean change) {
+        if (change) {
+            running = !running;
         }
+
+        update();
     }
 
     public void setReject(boolean rejecting) {
         this.rejecting = rejecting;
+    }
+
+    public void update() {
         if (rejecting) {
             intake.setPower(-1);
+        } else if (running) {
+            intake.setPower(1);
+        } else {
+            intake.setPower(0);
         }
     }
 
