@@ -7,10 +7,12 @@ import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 
+import org.firstinspires.ftc.teamcode.subsystems.RobotConstants;
+
 public class RedBoxPaths {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(9.5983, 81.1582, 0);
+    private final Pose start = RobotConstants.RED_BOX_START_POSE;
     private final Pose path1 = poseFactory.of(58.6998, 22.2927, 90);
     private final Pose path1Control1 = poseFactory.of(15.9857, 38.6896, 0);
     private final Pose point2Start = poseFactory.of(58.6998, 22.2927, 90);
@@ -22,7 +24,7 @@ public class RedBoxPaths {
     private final Pose point5Start = poseFactory.of(58.6009, 119.1746, 270);
     private final Pose point5 = poseFactory.of(9.5875, 111.0682, 180);
 
-    public Path[] Paths = new Path[] {path1(), path2(), path3(), path4(), path5()};
+    public Path[] paths = new Path[] {path1(), path2(), path3(), path4(), path5()};
 
     public Path path1() {
         return curve(start, path1Control1, path1).linear(start, path1);
