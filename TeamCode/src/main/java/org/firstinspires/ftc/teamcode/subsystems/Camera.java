@@ -12,8 +12,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Camera {
-    VisionPortal visionPortal;
-    private List<AprilTagDetection> detectedTags = new ArrayList<>();
     AprilTagWebcam aprilTagWebcam = new AprilTagWebcam();
     Hive activeHive;
 

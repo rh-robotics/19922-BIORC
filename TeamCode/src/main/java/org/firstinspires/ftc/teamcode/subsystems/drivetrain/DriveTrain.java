@@ -46,9 +46,9 @@ public class DriveTrain {
     public void updateTeleop(double forward, double lateral, double turn) {
         if (RobotConstants.usingFieldCentric) {
             double[] updatedValues = fieldCentricValues(forward, lateral);
-            follower.manual(updatedValues[1], updatedValues[0], turn);
+//            follower.manual(updatedValues[1], updatedValues[0], turn);
         } else {
-            follower.manual(forward, lateral, turn);
+//            follower.manual(forward, lateral, turn);
         }
         update();
     }
@@ -67,13 +67,24 @@ public class DriveTrain {
     }
 
     public void autoAim(AprilTagClusterDetection cluster) {
-        turn(cluster.ftcPose.yaw);
+        turn(cluster.ftcPose.bearing);
     }
 
     // clockwise
     public void turn(double degrees) {
-        Pose turnedPose = new Pose(follower.pose().x(), follower.pose().y(), follower.pose().heading() + degrees);
-        follower.hold(turnedPose);
+        Pose current = follower.pose();
+
+        double targetHeading = current.heading() + degrees;
+        Pose targetPose = new Pose(current.x(), current.y(), targetHeading);
+
+        follower.hold(targetPose);
+    }
+
+    public void turnTo(double degrees) {
+        Pose current = follower.pose();
+        Pose targetPose = new Pose(current.x(), current.y(), degrees);
+
+        follower.hold(targetPose);
     }
 
     public Pose getPose() {

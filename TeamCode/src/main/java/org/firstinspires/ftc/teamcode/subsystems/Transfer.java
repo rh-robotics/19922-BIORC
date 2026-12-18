@@ -38,7 +38,7 @@ public class Transfer {
         if (timer.time(TimeUnit.SECONDS) < jerkBackTime) { // jerk back takes priority
             transfer.setPower(-0.1);
         } else if (running) {
-            transfer.setPower(1);
+            transfer.setPower(0.3);
         } else {
             transfer.setPower(0);
         }
