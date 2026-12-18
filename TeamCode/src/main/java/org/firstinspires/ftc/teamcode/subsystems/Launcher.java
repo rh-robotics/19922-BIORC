@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 public class Launcher {
     private Servo hood, selector;
     private DcMotorEx launch;
+    private boolean rejecting = false;
 
     public double hoodPos = 0;
     public double selectorPos = 0;
@@ -23,6 +24,12 @@ public class Launcher {
 
         launch.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         launch.setDirection(DcMotorSimple.Direction.REVERSE);
+
+        if (RobotConstants.lockLauncher) {
+            launch.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        } else {
+            launch.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        }
     }
 
     public void setLaunchingPower(int sel) {
@@ -57,16 +64,26 @@ public class Launcher {
         updateLauncher();
     }
 
-    void updateLauncher() {
+    public void updateLauncher() {
         setHood(hoodPos);
-
         if (launching) {
-            setSelector(0); // pollen
             launch.setPower(RobotConstants.launcherSpeeds[launchingPowerIndex]);
-        } else {
+            setSelector(0);
+        } else if (rejecting) {
+            launch.setPower(-0.3);
             lockSelector();
+        } else {
             launch.setPower(0);
+            lockSelector();
         }
+    }
+
+    public void setRejecting(boolean rejecting) {
+        this.rejecting = rejecting;
+    }
+
+    public boolean getReject() {
+        return rejecting;
     }
 
     public void changeHoodPos(int increment) {
@@ -77,6 +94,8 @@ public class Launcher {
         } else if (hoodPos >= RobotConstants.hoodPositions.length) {
             hoodPos = RobotConstants.hoodPositions.length - 1;
         }
+
+        updateLauncher();
     }
 
     public void lockSelector() {
