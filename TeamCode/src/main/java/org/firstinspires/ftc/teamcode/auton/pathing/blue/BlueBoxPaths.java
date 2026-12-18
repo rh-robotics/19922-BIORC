@@ -15,22 +15,23 @@ public class BlueBoxPaths implements PathLibrary {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = RobotConstants.BLUE_BOX_START_POSE;
-    private final Pose firstShot = poseFactory.of(60, 8.2, 90);
-    private final Pose flowerApproachStart = poseFactory.of(60, 8.2, 90);
-    private final Pose flowerApproach = poseFactory.of(25.2505, 43.0171, 180);
+    private final Pose firstShot = poseFactory.of(59.822, 8.2, 90);
+    private final Pose firstShotControl1 = poseFactory.of(23.4269, 39.794, 0);
+    private final Pose flowerApproachStart = poseFactory.of(59.822, 8.2, 90);
+    private final Pose flowerApproach = poseFactory.of(24.8056, 46.3988, 180);
     private final Pose flowerApproachControl1 = poseFactory.of(47.2175, 37.5787, 0);
-    private final Pose flowerIntake = poseFactory.of(11.3905, 42.8649, 180);
-    private final Pose flowerLeave = poseFactory.of(24.0987, 42.8058, 180);
-    private final Pose secondShotStart = poseFactory.of(24.0987, 42.8058, 180);
-    private final Pose secondShot = poseFactory.of(62.2756, 8.5834, 90);
+    private final Pose flowerIntake = poseFactory.of(14.2383, 46.3357, 180);
+    private final Pose flowerLeave = poseFactory.of(24.6326, 46.2766, 180);
+    private final Pose secondShotStart = poseFactory.of(24.6326, 46.2766, 180);
+    private final Pose secondShot = poseFactory.of(60.0508, 8.4054, 90);
     private final Pose box = poseFactory.of(11.4693, 100.782, 90);
     private final Pose boxControl1 = poseFactory.of(16.2703, 40.3542, 0);
 
     public Path[] paths = new Path[] {path1(), path2(), path3(), path4(), path5(), path6()};
 
-    // Path 1: start box -> first shot
+    // Path 1: start box -> first shot (curved, linear turn 0° -> 90°)
     public Path path1() {
-        return Paths.line(start, firstShot).linear(start, firstShot);
+        return Paths.curve(start, firstShotControl1, firstShot).linear(start, firstShot);
     }
 
     // Path 2: first shot -> approach the flower

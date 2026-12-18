@@ -25,7 +25,7 @@ public class RobotConstants {
     // start poses
     static PoseFactory poseFactory = PoseFactory.degrees();
     public static Pose TESTING_START_POSE = poseFactory.of(0, 0, 0);
-    public static Pose RED_BOX_START_POSE = poseFactory.of(9.5983, 81.1582, 0);
+    public static Pose RED_BOX_START_POSE = poseFactory.of(8.1214, 86.5814, 0);
     public static Pose RED_LINE_START_POSE = poseFactory.of(6.7348, 22.6778, 0);
     public static Pose BLUE_BOX_START_POSE = poseFactory.of(133.3533, 57.5496, 180);
     public static Pose BLUE_LINE_START_POSE = poseFactory.of(9.5983, 81.1582, 0);
