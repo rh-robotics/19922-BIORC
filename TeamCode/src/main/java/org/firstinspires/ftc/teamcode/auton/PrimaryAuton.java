@@ -26,27 +26,29 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
  *  The robot runs in this order:
  *
  *    START stop        (before path 1)
- *    drive PATH 1
- *    STOP 1            (between path 1 and path 2)
- *    drive PATH 2
- *    STOP 2            (between path 2 and path 3)
- *    drive PATH 3
- *    STOP 3            (between path 3 and path 4)
- *    drive PATH 4
- *    STOP 4            (between path 4 and path 5)
- *    drive PATH 5
- *    END stop          (after path 5)
+ *    drive PATH 1      start box -> first shot
+ *    STOP 1            shoot
+ *    drive PATH 2      -> flower approach
+ *    STOP 2            flower down
+ *    drive PATH 3      -> into flower
+ *    STOP 3            intake
+ *    drive PATH 4      -> back out of flower
+ *    STOP 4            flower up
+ *    drive PATH 5      -> second shot
+ *    STOP 5            shoot
+ *    drive PATH 6      -> back to box
+ *    END stop          (after path 6)
  *
  *  WHERE TO PUT THINGS:
  *    - The paths themselves go in your PathLibrary (e.g. BlueBoxPaths).
- *      getPaths() must return exactly 5 paths, in driving order.
+ *      getPaths() must return exactly 6 paths, in driving order.
  *    - Anything the robot should DO at a stop goes inside that stop's
  *      method below (startStop, stop1, stop2, ... endStop).
  *
  *  RULES FOR STOP CODE:
  *    - Use pause(ms) instead of sleep(ms). pause() keeps the robot
  *      holding its position while it waits.
- *    - Delete the pause(1000) in a stop if you don't want it to wait.
+ *    - Delete the pause(...) in a stop if you don't want it to wait.
  *    - Leave a stop empty if nothing should happen there.
  * ============================================================
  */
@@ -56,7 +58,7 @@ public class PrimaryAuton extends LinearOpMode {
     private Follower follower;
     private Path[] paths;
 
-    private static final int EXPECTED_PATHS = 5;
+    private static final int EXPECTED_PATHS = 6;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -67,7 +69,7 @@ public class PrimaryAuton extends LinearOpMode {
 
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
-        follower.setPose(RobotConstants.BLUE_BOX_START_POSE); // CHANGE IF YOU CHANGE THE PATH LIBRARY
+        follower.setPose(RobotConstants.RED_BOX_START_POSE); // CHANGE IF YOU CHANGE THE PATH LIBRARY
 
         telemetry.addData("Paths loaded", paths.length);
         if (paths.length != EXPECTED_PATHS) {
@@ -94,6 +96,9 @@ public class PrimaryAuton extends LinearOpMode {
         stop4();
 
         drivePath(5);
+        stop5();
+
+        drivePath(6);
         endStop();
 
         stopMechanisms(); // everything off at the end
@@ -103,52 +108,58 @@ public class PrimaryAuton extends LinearOpMode {
     //  STOPS — PUT ROBOT ACTIONS IN HERE
     // ============================================================
 
-    /** Runs BEFORE path 1 (e.g. shoot preload). */
+    /** Runs BEFORE path 1. */
     private void startStop() {
         // nothing yet
     }
 
-    /** Runs BETWEEN path 1 and path 2. */
+    /** Runs BETWEEN path 1 and path 2 (at first shot). */
     private void stop1() {
         robot.launcher.setLaunching(true);
-        pause(1000);
+        robot.transfer.setRunning(true);
+        pause(3000);
+        robot.launcher.setLaunching(false);
+        robot.transfer.setRunning(false);
     }
 
-    /** Runs BETWEEN path 2 and path 3. */
+    /** Runs BETWEEN path 2 and path 3 (at flower approach). */
     private void stop2() {
+        //down flower
         pause(1000);
     }
 
-    /** Runs BETWEEN path 3 and path 4. */
+    /** Runs BETWEEN path 3 and path 4 (inside flower). */
     private void stop3() {
+        robot.intake.setRunning(true);
         pause(1000);
+        robot.intake.setRunning(false);
     }
 
-    /** Runs BETWEEN path 4 and path 5. */
+    /** Runs BETWEEN path 4 and path 5 (backed out of flower). */
     private void stop4() {
+        //up flower
         pause(1000);
     }
 
-    /** Runs AFTER path 5 (e.g. final shot or park). */
+    /** Runs BETWEEN path 5 and path 6 (at second shot). */
+    private void stop5() {
+        robot.launcher.setLaunching(true);
+        robot.transfer.setRunning(true);
+        pause(3000);
+        robot.launcher.setLaunching(false);
+        robot.transfer.setRunning(false);
+    }
+
+    /** Runs AFTER path 6 (parked in box). */
     private void endStop() {
         // nothing yet
     }
-
-    /*
-     * EXAMPLE of a filled-in stop (copy into any stop above):
-     *
-     *   robot.launcher.setLaunching(true);
-     *   robot.intake.setRunning(true);
-     *   robot.transfer.setRunning(true);
-     *   pause(3000);          // let it shoot for 3 seconds
-     *   stopMechanisms();     // turn it all back off
-     */
 
     // ============================================================
     //  HELPERS — you shouldn't need to edit below here
     // ============================================================
 
-    /** Drives path number n (1 to 5) and waits until it's done. */
+    /** Drives path number n (1 to 6) and waits until it's done. */
     private void drivePath(int n) {
         if (!opModeIsActive() || n > paths.length) return;
 
