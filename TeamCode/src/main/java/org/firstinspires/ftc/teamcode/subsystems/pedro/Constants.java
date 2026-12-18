@@ -19,7 +19,6 @@ import org.firstinspires.ftc.teamcode.subsystems.GameConstants;
 import org.firstinspires.ftc.teamcode.subsystems.RobotConstants;
 
 public class Constants {
-
     public static MecanumConfig drivetrainConfig = new MecanumConfig(c -> {
         c.frontLeftName.set(RobotConstants.driveMotors[0]);
         c.frontRightName.set(RobotConstants.driveMotors[1]);
