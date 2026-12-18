@@ -7,12 +7,12 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
 public class Launcher {
-    private Servo hood, selector, kicker;
+    private Servo hood, selector;
     private DcMotorEx launch;
+    private boolean rejecting = false;
 
     public double hoodPos = 0;
     public double selectorPos = 0;
-    public double launchPower = 0;
 
     private int launchingPowerIndex = 1;
     private boolean launching = false;
@@ -21,10 +21,15 @@ public class Launcher {
         launch = hardwareMap.get(DcMotorEx.class, "launcher");
         hood = hardwareMap.get(Servo.class, "launchHood");
         selector = hardwareMap.get(Servo.class, "launchActuator");
-        kicker = hardwareMap.get(Servo.class, "launchKicker");
 
         launch.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         launch.setDirection(DcMotorSimple.Direction.REVERSE);
+
+        if (RobotConstants.lockLauncher) {
+            launch.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        } else {
+            launch.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        }
     }
 
     public void setLaunchingPower(int sel) {
@@ -59,12 +64,42 @@ public class Launcher {
         updateLauncher();
     }
 
-    private void updateLauncher() {
+    public void updateLauncher() {
+        setHood(hoodPos);
         if (launching) {
             launch.setPower(RobotConstants.launcherSpeeds[launchingPowerIndex]);
+            setSelector(0);
+        } else if (rejecting) {
+            launch.setPower(-0.3);
+            lockSelector();
         } else {
             launch.setPower(0);
+            lockSelector();
         }
+    }
+
+    public void setRejecting(boolean rejecting) {
+        this.rejecting = rejecting;
+    }
+
+    public boolean getReject() {
+        return rejecting;
+    }
+
+    public void changeHoodPos(int increment) {
+        hoodPos += increment;
+
+        if (hoodPos < 0) {
+            hoodPos = 0;
+        } else if (hoodPos >= RobotConstants.hoodPositions.length) {
+            hoodPos = RobotConstants.hoodPositions.length - 1;
+        }
+
+        updateLauncher();
+    }
+
+    public void lockSelector() {
+        selector.setPosition(RobotConstants.selectorLockedPosition);
     }
 
     public void setHood(int sel) {
@@ -83,21 +118,8 @@ public class Launcher {
         selector.setPosition(pos);
     }
 
-    public void setKicker(int i) {
-        kicker.setPosition(RobotConstants.kickerPositions[i]);
-    }
-
-    public double getKickerPos() {
-        for (int i = 0; i < RobotConstants.kickerPositions.length; i++) {
-            if (RobotConstants.kickerPositions[i] == kicker.getPosition()) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
     public double getLaunchPower() {
-        return launch.getPower();
+        return RobotConstants.launcherSpeeds[launchingPowerIndex];
     }
 
     public double getLaunchVelocity() {

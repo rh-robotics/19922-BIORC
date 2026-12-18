@@ -18,6 +18,17 @@ public class ServoTest extends OpMode {
     }
 
     @Override
+    public void init_loop() {
+        if(gamepad1.aWasPressed()) {
+            position += 0.05;
+        } else if (gamepad1.bWasPressed()) {
+            position -= 0.05;
+        }
+
+        telemetry.addData("position", position);
+    }
+
+    @Override
     public void loop() {
         testServo.setPosition(position);
 

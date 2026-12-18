@@ -12,13 +12,12 @@ public class PrimaryTeleOp extends OpMode {
 
     @Override
     public void init() {
-        robot = new Robot(
-                hardwareMap, telemetry, Alliance.BLUE);
+        robot = new Robot(hardwareMap, telemetry, Alliance.RED);
     }
 
     @Override
     public void loop() {
-        robot.loop(gamepad1);
+        robot.loop(gamepad1, telemetry);
         robot.printGameControls(telemetry);
     }
 }

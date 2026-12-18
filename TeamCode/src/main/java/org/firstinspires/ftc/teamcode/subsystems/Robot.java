@@ -1,86 +1,138 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import android.sax.StartElementListener;
+
+import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.sun.source.doctree.StartElementTree;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.subsystems.drivetrain.DriveTrain;
+import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
+import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
+
+import java.util.List;
 
 public class Robot {
-//    private Camera camera;
     private GameConstants gameConstants;
     private Intake intake;
     private Launcher launcher;
-//    private Localization localization;
     private Transfer transfer;
 //    private Turret turret;
     private DriveTrain drive;
+    private Camera camera;
+    private Ramp ramp;
 
     public Robot(HardwareMap hardwareMap, Telemetry telemetry, Alliance alliance) {
         intake = new Intake(hardwareMap);
         launcher = new Launcher(hardwareMap);
         transfer = new Transfer(hardwareMap);
-        drive = new DriveTrain(hardwareMap);
+        camera = new Camera(hardwareMap, telemetry);
+        drive = new DriveTrain(hardwareMap, RobotConstants.TESTING_START_POSE);
+        ramp = new Ramp(hardwareMap);
+
+        gameConstants = new GameConstants(alliance);
     }
 
-    public void loop(Gamepad gamepad) {
+    public void loop(Gamepad gamepad, Telemetry telemetry) {
         // set drive
-        double forward = gamepad.right_stick_y;
-        double strafe = gamepad.right_stick_x;
-        double turn = gamepad.right_trigger - gamepad.left_trigger;
-        drive.setStrafeDrive(forward, strafe, turn);
+        double forward, strafe, turn;
+
+        if (RobotConstants.ANDREW_DRIVING) {
+            forward = gamepad.right_stick_y;
+            strafe = gamepad.right_stick_x;
+            turn = gamepad.left_stick_x;
+        } else {
+            forward = gamepad.left_stick_y;
+            strafe = gamepad.left_stick_x;
+            turn = gamepad.right_stick_x;
+        }
+
+        drive.updateTeleop(forward, strafe, turn);
+
+        if (gamepad.right_stick_button && gamepad.left_stick_button) {
+            drive.resetHeading(0);
+        }
 
         // set intake
-        boolean intaking = gamepad.cross;
-        boolean rejecting = gamepad.dpad_down;
-        intake.setRunning(intaking);
+        boolean rejecting = gamepad.dpad_up;
+        intake.changeIntakeState(gamepad.crossWasPressed());
         intake.setReject(rejecting); // reject takes priority
+
+        if (gamepad.crossWasPressed() && !intake.isRunning()) { // jerk back at end of intaking
+            transfer.jerkBack(0.02);
+
+            // TODO: go past launching position to let balls drop through
+        }
 
         // set launcher
         boolean launching = launcher.getLaunching();
         if (gamepad.circle && !launching) {
+            transfer.jerkBack(0.3); // let the launcher speed up before shooting
             launcher.setLaunching(true);
-            launching = true;
-        } else if (gamepad.square && launching) { // not launching takes priority
+        } else if ((gamepad.square && launching) || intake.isRunning()) { // not launching takes priority
             launcher.setLaunching(false);
-            launching = false;
         }
+
+        launcher.setRejecting(intake.isRunning());
 
         // adjust launch speed
         if (gamepad.rightBumperWasPressed()) { launcher.increaseLaunchingPower();}
         if (gamepad.leftBumperWasPressed()) { launcher.decreaseLaunchingPower();}
 
-        boolean kicker = gamepad.triangle;
-        if (kicker) {
-            launcher.setKicker(1);
-        } else {
-            launcher.setKicker(0);
-        }
-//        launcher.setKicker(kicker ? 1 : 0); // up, down; assumes there's no third position
-                
-        // set transfer
-        transfer.setRunning((intaking && !rejecting) || launching); // if launching or intaking, run transfer. transfer never runs backward, but this can be changed. wasn't sure.
+        // adjust hood pos
+        launcher.changeHoodPos((gamepad.dpad_right ? 1 : 0) - (gamepad.dpad_left ? 1 : 0));
+        launcher.updateLauncher();
 
-        launcher.setLaunching(launching);
+        // set transfer
+        transfer.setRunning((intake.isRunning() && !rejecting) || launching); // if launching or intaking, run transfer. transfer never runs backward, but this can be changed. wasn't sure.
+
+        // set ramp
+        if (gamepad.dpad_down) {
+            ramp.rampDown();
+        } else {
+            ramp.rampUp();
+        }
+
+        // testing things, just to keep things organized
+        printTesting(telemetry);
+
+        test(gamepad);
     }
 
     public void printGameControls(Telemetry telemetry) {
         telemetry.addLine("Drive: ");
-        telemetry.addLine("     Left Joystick Y: Forward/Back");
-        telemetry.addLine("     Left Joystick X: Strafe");
-        telemetry.addLine("     Triggers: Turn");
+
+        if (RobotConstants.ANDREW_DRIVING) {
+            telemetry.addLine("     Right Joystick Y: Forward/Back");
+            telemetry.addLine("     Right Joystick X: Strafe");
+            telemetry.addLine("     Left Joystick X: Turn");
+        } else {
+            telemetry.addLine("     Left Joystick Y: Forward/Back");
+            telemetry.addLine("     Left Joystick X: Strafe");
+            telemetry.addLine("     Right Joystick X: Turn");
+        }
+
+        telemetry.addLine("     Both Joysticks Down: Reset Heading");
+        telemetry.addLine("     Auto-Aim (if applicable): D-Pad Up");
+
         telemetry.addLine("");
         telemetry.addLine("Launch: ");
         telemetry.addLine("     Launcher On: Circle");
         telemetry.addLine("     Launcher Off: Square");
-        telemetry.addLine("     Kicker: Triangle");
-        telemetry.addLine("     Speed: Bumpers");
+        telemetry.addLine("     Change Hood Pos: D-Pad L/R");
+        telemetry.addLine("     Change Launcher Speed: Bumpers");
         telemetry.addLine("");
         telemetry.addLine("Intake: ");
         telemetry.addLine("     Intake: Cross");
-        telemetry.addLine("     Reject: D-Pad Down");
+        telemetry.addLine("     Reject: D-Pad Up");
+        telemetry.addLine("");
+        telemetry.addLine("Ramp: ");
+        telemetry.addLine("     Down: D-Pad Down");
         telemetry.addLine("");
         telemetry.addLine("Transfer runs whenever intake or launcher runs.");
+        telemetry.addLine("");
         telemetry.addLine("");
 
         telemetry.addLine("Launch Data");
@@ -90,5 +142,35 @@ public class Robot {
         telemetry.addLine("Intake Data");
         telemetry.addData("Is running", intake.running);
         telemetry.addData("Intake Velocity", intake.getVelocity());
+    }
+
+
+    // put testing things in here, just to keep things organized
+    public void test(Gamepad gamepad) {
+        if (gamepad.start && camera.canSeeHive(gameConstants.scorableHives) && drive.getMode() != Follower.Mode.FOLLOW) {
+            drive.autoAim(camera.getAprilTagClusters(gameConstants.scorableHives));
+        }
+
+        if (gamepad.back) {
+            drive.turnTo(0);
+        }
+//
+//        if (gamepad.triangle) {
+//            drive.turn(90);
+//        }
+    }
+
+    // put testing things in here, just to keep things organized
+    public void printTesting(Telemetry telemetry) {
+        telemetry.addData("Launching", launcher.getLaunching());
+        telemetry.addData("Drive mode", drive.getMode());
+        telemetry.addData("Scorable hives", gameConstants.scorableHives[0].name());
+
+        AprilTagClusterDetection detectedCluster = camera.getAprilTagClusters(gameConstants.scorableHives);
+        if (detectedCluster != null) {
+            telemetry.addData("Can see (of scorable)", detectedCluster.metadata.name);
+            telemetry.addData("Distance to AprilTag", camera.distanceToHive(detectedCluster));
+            telemetry.addData("Bearing to AprilTag", camera.angleToHive(detectedCluster));
+        }
     }
 }
