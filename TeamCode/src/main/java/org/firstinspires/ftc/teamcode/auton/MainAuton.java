@@ -1,0 +1,105 @@
+package org.firstinspires.ftc.teamcode.auton;
+
+import org.firstinspires.ftc.teamcode.auton.doubleShoot.*;
+
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+
+import org.firstinspires.ftc.teamcode.subsystems.Alliance;
+import org.firstinspires.ftc.teamcode.subsystems.Robot;
+import org.firstinspires.ftc.teamcode.subsystems.pedro.Constants;
+
+import com.pedropathing.follower.Follower;
+
+import com.pedropathing.ivy.Scheduler;
+@Autonomous(name = "Primary Auton")
+public class MainAuton extends OpMode {
+    Robot robot;
+    Alliance alliance;
+    private Follower follower;
+    private String[] autons;
+    private StartConfig[] positions;
+
+    // Menu Stuff
+    private int autonIndex = 0;
+    private int posIndex = 0;
+    private int step = 0;              // 0: picking auton, 1: picking position, 2: locked in
+    private boolean prevUp, prevDown, prevA, prevB;
+
+    // Auton Classes
+    DoubleShoot doubleShoot;
+
+    @Override
+    public void init() {
+        robot = new Robot(hardwareMap, telemetry, Alliance.TESTING);
+
+        follower = Constants.create(hardwareMap);
+
+        doubleShoot = new DoubleShoot(robot, follower);
+
+
+        autons = new String[]{"Double Shoot", "Park"};
+        positions = new StartConfig[]{StartConfig.RED_AUDIENCE, StartConfig.RED_SCREEN, StartConfig.BLUE_AUDIENCE, StartConfig.BLUE_SCREEN};
+
+        Scheduler.reset();
+    }
+
+    @Override
+    public void init_loop() {
+        // edge detection: only react on the press, not while held
+        boolean up = gamepad1.dpad_up && !prevUp;
+        boolean down = gamepad1.dpad_down && !prevDown;
+        boolean a = gamepad1.a && !prevA;
+        boolean b = gamepad1.b && !prevB;
+        prevUp = gamepad1.dpad_up;
+        prevDown = gamepad1.dpad_down;
+        prevA = gamepad1.a;
+        prevB = gamepad1.b;
+
+        if (step == 0) {
+            if (up)   autonIndex = (autonIndex - 1 + autons.length) % autons.length;
+            if (down) autonIndex = (autonIndex + 1) % autons.length;
+            if (a)    step = 1;
+        } else if (step == 1) {
+            if (up)   posIndex = (posIndex - 1 + positions.length) % positions.length;
+            if (down) posIndex = (posIndex + 1) % positions.length;
+            if (a)    { step = 2;}
+            if (b)    step = 0;
+        } else {
+            if (b)    step = 1;
+        }
+
+        if (step == 0) {
+            telemetry.addLine("SELECT AUTON  (dpad up/down, A = next)");
+            for (int i = 0; i < autons.length; i++) {
+                telemetry.addLine((i == autonIndex ? ">> " : "   ") + autons[i]);
+            }
+        } else if (step == 1) {
+            telemetry.addLine("SELECT START POSITION  (dpad up/down, A = confirm, B = back)");
+            for (int i = 0; i < positions.length; i++) {
+                telemetry.addLine((i == posIndex ? ">> " : "   ") + positions[i]);
+            }
+        } else {
+            telemetry.addLine("READY ✔  (B to change)");
+            telemetry.addData("Auton", autons[autonIndex]);
+            telemetry.addData("Starting Position", positions[posIndex]);
+        }
+
+        super.init_loop();
+    }
+
+    @Override
+    public void start() {
+        if (autons[autonIndex].equals("Double Shoot")) {
+            doubleShoot.setStartConfig(positions[posIndex]);
+            doubleShoot.runDoubleShoot();
+        }
+    }
+
+    @Override
+    public void loop() {
+        follower.update();
+        Scheduler.execute();
+    }
+}
+

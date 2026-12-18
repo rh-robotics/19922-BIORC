@@ -1,18 +1,12 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import android.sax.StartElementListener;
-
 import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.sun.source.doctree.StartElementTree;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.subsystems.drivetrain.DriveTrain;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
-import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
-
-import java.util.List;
 
 public class Robot {
     private GameConstants gameConstants;
@@ -30,7 +24,7 @@ public class Robot {
         camera = new Camera(hardwareMap, telemetry);
         drive = new DriveTrain(hardwareMap, RobotConstants.TESTING_START_POSE);
 
-        gameConstants = new GameConstants(Alliance.TESTING);
+        gameConstants = new GameConstants(alliance);
     }
 
     public void loop(Gamepad gamepad, Telemetry telemetry) {
