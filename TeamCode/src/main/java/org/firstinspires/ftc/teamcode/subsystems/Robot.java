@@ -163,7 +163,7 @@ public class Robot {
     // put testing things in here, just to keep things organized
     public void printTesting(Telemetry telemetry) {
         telemetry.addData("Launching", launcher.getLaunching());
-//        telemetry.addData("Drive mode", drive.getMode());
+        telemetry.addData("Drive mode", drive.getMode());
         telemetry.addData("Scorable hives", gameConstants.scorableHives[0].name());
 
         AprilTagClusterDetection detectedCluster = camera.getAprilTagClusters(gameConstants.scorableHives);
