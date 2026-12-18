@@ -9,9 +9,10 @@ import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 
+import org.firstinspires.ftc.teamcode.auton.pathing.PathLibrary;
 import org.firstinspires.ftc.teamcode.subsystems.RobotConstants;
 
-public class RedLinePaths {
+public class RedLinePaths implements PathLibrary {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -46,5 +47,9 @@ public class RedLinePaths {
 
     public Path path5() {
         return line(point4, point5).tangent();
+    }
+
+    public Path[] getPaths() {
+        return paths;
     }
 }
