@@ -8,43 +8,57 @@ import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 
+import org.firstinspires.ftc.teamcode.auton.pathing.PathLibrary;
 import org.firstinspires.ftc.teamcode.subsystems.RobotConstants;
 
-public class BlueBoxPaths {
+public class BlueBoxPaths implements PathLibrary {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = RobotConstants.BLUE_BOX_START_POSE;
-    private final Pose path1 = poseFactory.of(83.8196, 118.4988, 270);
-    private final Pose path1Control1 = poseFactory.of(114.2508, 116.0702, 0);
-    private final Pose point2Start = poseFactory.of(83.8196, 118.4988, 270);
-    private final Pose point2 = poseFactory.of(119.3071, 94.9398, 0);
-    private final Pose point3 = poseFactory.of(129.4412, 94.5387, -2.2663);
-    private final Pose point4 = poseFactory.of(81.7179, 22.5816, 91.0757);
-    private final Pose point4Control1 = poseFactory.of(96.4337, 96.4558, 0);
-    private final Pose point4Control2 = poseFactory.of(132.4885, 50.6682, 0);
-    private final Pose point4Control3 = poseFactory.of(114.784, 11.3667, 0);
-    private final Pose point4Control4 = poseFactory.of(81.2025, 50.034, 0);
-    private final Pose point5 = poseFactory.of(131.1334, 27.9656, 6.218);
+    private final Pose firstShot = poseFactory.of(60, 8.2, 90);
+    private final Pose flowerApproachStart = poseFactory.of(60, 8.2, 90);
+    private final Pose flowerApproach = poseFactory.of(25.2505, 43.0171, 180);
+    private final Pose flowerApproachControl1 = poseFactory.of(47.2175, 37.5787, 0);
+    private final Pose flowerIntake = poseFactory.of(11.3905, 42.8649, 180);
+    private final Pose flowerLeave = poseFactory.of(24.0987, 42.8058, 180);
+    private final Pose secondShotStart = poseFactory.of(24.0987, 42.8058, 180);
+    private final Pose secondShot = poseFactory.of(62.2756, 8.5834, 90);
+    private final Pose box = poseFactory.of(11.4693, 100.782, 90);
+    private final Pose boxControl1 = poseFactory.of(16.2703, 40.3542, 0);
 
-    public Path[] paths = new Path[] {path1(), path2(), path3(), path4(), path5()};
+    public Path[] paths = new Path[] {path1(), path2(), path3(), path4(), path5(), path6()};
 
+    // Path 1: start box -> first shot
     public Path path1() {
-        return Paths.curve(start, path1Control1, path1).linear(start, path1);
+        return Paths.line(start, firstShot).linear(start, firstShot);
     }
 
+    // Path 2: first shot -> approach the flower
     public Path path2() {
-        return Paths.line(point2Start, point2).linear(point2Start, point2);
+        return Paths.curve(flowerApproachStart, flowerApproachControl1, flowerApproach).linear(flowerApproachStart, flowerApproach);
     }
 
+    // Path 3: drive into the flower to intake
     public Path path3() {
-        return Paths.line(point2, point3).tangent();
+        return Paths.line(flowerApproach, flowerIntake).constant(flowerIntake);
     }
 
+    // Path 4: back out of the flower
     public Path path4() {
-        return Paths.curve(point3, point4Control1, point4Control2, point4Control3, point4Control4, point4).reverseTangent();
+        return Paths.line(flowerIntake, flowerLeave).constant(flowerLeave);
     }
 
+    // Path 5: flower -> second shot
     public Path path5() {
-        return Paths.line(point4, point5).tangent();
+        return Paths.line(secondShotStart, secondShot).linear(secondShotStart, secondShot);
+    }
+
+    // Path 6: second shot -> box
+    public Path path6() {
+        return Paths.curve(secondShot, boxControl1, box).constant(box);
+    }
+
+    public Path[] getPaths() {
+        return paths;
     }
 }

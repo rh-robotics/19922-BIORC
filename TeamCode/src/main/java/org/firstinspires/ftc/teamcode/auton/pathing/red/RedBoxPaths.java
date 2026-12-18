@@ -7,9 +7,10 @@ import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 
+import org.firstinspires.ftc.teamcode.auton.pathing.PathLibrary;
 import org.firstinspires.ftc.teamcode.subsystems.RobotConstants;
 
-public class RedBoxPaths {
+public class RedBoxPaths implements PathLibrary {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = RobotConstants.RED_BOX_START_POSE;
@@ -44,5 +45,9 @@ public class RedBoxPaths {
 
     public Path path5() {
         return line(point5Start, point5).linear(point5Start, point5);
+    }
+
+    public Path[] getPaths() {
+        return paths;
     }
 }

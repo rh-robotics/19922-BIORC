@@ -9,14 +9,14 @@ import org.firstinspires.ftc.teamcode.subsystems.drivetrain.DriveTrain;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 
 public class Robot {
-    private GameConstants gameConstants;
-    private Intake intake;
-    private Launcher launcher;
-    private Transfer transfer;
+    public GameConstants gameConstants;
+    public Intake intake;
+    public Launcher launcher;
+    public Transfer transfer;
 //    private Turret turret;
-    private DriveTrain drive;
-    private Camera camera;
-    private Ramp ramp;
+    public DriveTrain drive;
+    public Camera camera;
+    public Ramp ramp;
 
     public Robot(HardwareMap hardwareMap, Telemetry telemetry, Alliance alliance) {
         intake = new Intake(hardwareMap);

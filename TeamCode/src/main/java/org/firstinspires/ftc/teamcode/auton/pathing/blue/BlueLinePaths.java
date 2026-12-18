@@ -8,9 +8,10 @@ import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 
+import org.firstinspires.ftc.teamcode.auton.pathing.PathLibrary;
 import org.firstinspires.ftc.teamcode.subsystems.RobotConstants;
 
-public class BlueLinePaths {
+public class BlueLinePaths implements PathLibrary {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -46,5 +47,9 @@ public class BlueLinePaths {
 
     public Path path5() {
         return Paths.line(point5Start, point5).linear(point5Start, point5);
+    }
+
+    public Path[] getPaths() {
+        return paths;
     }
 }
