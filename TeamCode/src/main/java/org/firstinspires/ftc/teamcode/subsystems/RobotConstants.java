@@ -9,7 +9,7 @@ public class RobotConstants {
     public static boolean usingEncoders = false; // NOT IN USE
     public static String[] driveMotors = new String[] {"leftFront", "rightFront", "leftRear", "rightRear"};
     public static boolean[] driveMotorDirections = new boolean[] {false, true, false, true}; // is reversed
-    public static boolean ANDREW_DRIVING = true;
+    public static boolean ANDREW_DRIVING = false;
 
     // launcher constants
     public static boolean lockLauncher = true;
