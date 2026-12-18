@@ -1,5 +1,4 @@
 package org.firstinspires.ftc.teamcode.subsystems;
-
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 
@@ -9,13 +8,13 @@ public class RobotConstants {
     public static boolean usingFieldCentric = true;
     public static boolean usingEncoders = false; // NOT IN USE
     public static String[] driveMotors = new String[] {"leftFront", "rightFront", "leftRear", "rightRear"};
-    public static boolean[] driveMotorDirections = new boolean[] {true, false, true, false}; // is reversed
-    public static boolean ANDREW_DRIVING = true;
+    public static boolean[] driveMotorDirections = new boolean[] {false, true, false, true}; // is reversed
+    public static boolean ANDREW_DRIVING = false;
 
     // launcher constants
     public static boolean lockLauncher = true;
-    public static double[] ballSizePositions = new double[] {0.52};
-    public static double selectorLockedPosition = 0.9; // just redundancy to make sure that if we accidentally set it to this it doesn't change
+    public static double[] ballSizePositions = new double[] {0.35};
+    public static double selectorLockedPosition = 0.71; // just redundancy to make sure that if we accidentally set it to this it doesn't change
     public static double[] launcherSpeeds = new double[] {0.0, 0.53};
     public static double[] hoodPositions = new double[] {0.85, 0.899, 0.75, 0.70, 0.65, 0.60, 0.55};
 

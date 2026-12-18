@@ -18,6 +18,7 @@ public class PrimaryTeleOp extends OpMode {
     @Override
     public void loop() {
         robot.loop(gamepad1, telemetry);
+        robot.test(gamepad2, telemetry);
         robot.printGameControls(telemetry);
     }
 }

@@ -94,11 +94,6 @@ public class Robot {
         } else {
             ramp.rampUp();
         }
-
-        // testing things, just to keep things organized
-        printTesting(telemetry);
-
-        test(gamepad);
     }
 
     public void printGameControls(Telemetry telemetry) {
@@ -146,7 +141,7 @@ public class Robot {
 
 
     // put testing things in here, just to keep things organized
-    public void test(Gamepad gamepad) {
+    public void test(Gamepad gamepad, Telemetry telemetry) {
         if (gamepad.start && camera.canSeeHive(gameConstants.scorableHives) && drive.getMode() != Follower.Mode.FOLLOW) {
             drive.autoAim(camera.getAprilTagClusters(gameConstants.scorableHives));
         }
@@ -154,23 +149,38 @@ public class Robot {
         if (gamepad.back) {
             drive.turnTo(0);
         }
-//
-//        if (gamepad.triangle) {
-//            drive.turn(90);
-//        }
+
+        if (gamepad.triangle) {
+            drive.turn(90);
+        }
+
+        if (gamepad.circle) {
+            launcher.setSelector(0.0);
+        }
+
+        printTesting(telemetry);
     }
 
     // put testing things in here, just to keep things organized
     public void printTesting(Telemetry telemetry) {
+        telemetry.addLine("Controls");
+        telemetry.addData("Zero Selector", "Circle");
+        telemetry.addData("Start & can see", "auto aim");
+        telemetry.addData("Back", "turn to 0");
+        telemetry.addData("Triangle", "turn 90");
+        telemetry.addLine("");
+
         telemetry.addData("Launching", launcher.getLaunching());
         telemetry.addData("Drive mode", drive.getMode());
         telemetry.addData("Scorable hives", gameConstants.scorableHives[0].name());
+        telemetry.addLine("");
 
         AprilTagClusterDetection detectedCluster = camera.getAprilTagClusters(gameConstants.scorableHives);
         if (detectedCluster != null) {
             telemetry.addData("Can see (of scorable)", detectedCluster.metadata.name);
             telemetry.addData("Distance to AprilTag", camera.distanceToHive(detectedCluster));
             telemetry.addData("Bearing to AprilTag", camera.angleToHive(detectedCluster));
+            telemetry.addData("Z to AprilTag", detectedCluster.rawPose.z);
         }
     }
 }
