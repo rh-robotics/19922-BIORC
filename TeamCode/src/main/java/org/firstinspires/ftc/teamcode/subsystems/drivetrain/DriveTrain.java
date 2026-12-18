@@ -45,15 +45,15 @@ public class DriveTrain {
 
     public void updateTeleop(double forward, double lateral, double turn) {
         if (RobotConstants.usingFieldCentric) {
-            double[] updatedValues = fieldCentricValues(forward, lateral);
-//            follower.manual(updatedValues[1], updatedValues[0], turn);
+            double[] updatedValues = fieldCentricValues(lateral, forward);
+            follower.manual(updatedValues[1], updatedValues[0], turn);
         } else {
-//            follower.manual(forward, lateral, turn);
+            follower.manual(forward, lateral, turn);
         }
         update();
     }
 
-    public double[] fieldCentricValues(double y, double x) {
+    public double[] fieldCentricValues(double x, double y) {
         double heading = follower.pose().heading();
 
         // matrix multiplication rotation
