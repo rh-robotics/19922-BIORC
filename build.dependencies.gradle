@@ -1,8 +1,8 @@
 repositories {
-    maven { url 'https://repo.dairy.foundation/releases/'}
-    maven { url = 'https://maven.brott.dev/'}
+    maven { url 'https://repo.dairy.foundation/releases/' }
+    maven { url 'https://maven.brott.dev/' }
     mavenCentral()
-    google() // Needed for androidx
+    google()
 }
 
 dependencies {
@@ -15,9 +15,12 @@ dependencies {
     implementation 'org.firstinspires.ftc:FtcCommon:12.0.0'
     implementation 'org.firstinspires.ftc:Vision:12.0.0'
 
-    implementation 'com.acmerobotics.roadrunner:core:1.0.1'
-    implementation 'com.acmerobotics.dashboard:dashboard:0.6.0'
+    // Clean single annotation dependency compatible with compileSdk 30
+    api 'androidx.annotation:annotation:1.7.1'
 
+    // Dashboard (Slothboard) & Pathing
+    implementation 'com.acmerobotics.roadrunner:core:1.0.1'
+    implementation 'com.acmerobotics.slothboard:dashboard:0.3.2+0.6.0'
     implementation 'com.pedropathing:revhub:3.0.1'
     implementation 'com.pedropathing:tuning:1.0.1'
     implementation 'com.pedropathing.ivy:pedro:1.1.1'

@@ -165,6 +165,7 @@ public class Robot {
             telemetry.addData("Can see (of scorable)", detectedCluster.metadata.name);
             telemetry.addData("Distance to AprilTag", camera.distanceToHive(detectedCluster));
             telemetry.addData("Bearing to AprilTag", camera.angleToHive(detectedCluster));
+            telemetry.addData("Z to AprilTag", detectedCluster.rawPose.z);
         }
     }
 }
