@@ -13,10 +13,10 @@ public class RobotConstants {
 
     // launcher constants
     public static boolean lockLauncher = true;
-    public static double[] ballSizePositions = new double[] {0.35};
+    public static double[] ballSizePositions = new double[] {.42};
     public static double selectorLockedPosition = 0.71; // just redundancy to make sure that if we accidentally set it to this it doesn't change
-    public static double[] launcherSpeeds = new double[] {0.0, 0.53};
-    public static double[] hoodPositions = new double[] {0.85, 0.899, 0.75, 0.70, 0.65, 0.60, 0.55};
+    public static double[] launcherSpeeds = new double[] {0.0, 0.56};
+    public static double[] hoodPositions = new double[] {0, .32};
 
     // ramp
     public static double rampUpPosition = 1.0;
