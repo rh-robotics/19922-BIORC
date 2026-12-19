@@ -51,12 +51,12 @@ public class PrimaryAuton extends OpMode {
         // edge detection: only react on the press, not while held
         boolean up = gamepad1.dpad_up && !prevUp;
         boolean down = gamepad1.dpad_down && !prevDown;
-        boolean a = gamepad1.circle && !prevCircle;
-        boolean b = gamepad1.circle && !prevSquare;
+        boolean a = gamepad1.right_bumper && !prevCircle;
+        boolean b = gamepad1.left_bumper && !prevSquare;
         prevUp = gamepad1.dpad_up;
         prevDown = gamepad1.dpad_down;
-        prevCircle = gamepad1.circle;
-        prevSquare = gamepad1.square;
+        prevCircle = gamepad1.right_bumper;
+        prevSquare = gamepad1.left_bumper;
 
         if (step == 0) {
             if (up)   autonIndex = (autonIndex - 1 + autons.length) % autons.length;
@@ -72,12 +72,12 @@ public class PrimaryAuton extends OpMode {
         }
 
         if (step == 0) {
-            telemetry.addLine("SELECT AUTON  (dpad up/down, Circle = next)");
+            telemetry.addLine("SELECT AUTON  (dpad up/down, Right Bumper = next)");
             for (int i = 0; i < autons.length; i++) {
                 telemetry.addLine((i == autonIndex ? ">> " : "   ") + autons[i]);
             }
         } else if (step == 1) {
-            telemetry.addLine("SELECT START POSITION  (dpad up/down, Circle = confirm, Square = back)");
+            telemetry.addLine("SELECT START POSITION  (dpad up/down, Circle = confirm, Left Bumer = back)");
             for (int i = 0; i < positions.length; i++) {
                 telemetry.addLine((i == posIndex ? ">> " : "   ") + positions[i]);
             }

@@ -49,7 +49,6 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
  *    - Leave a stop empty if nothing should happen there.
  * ============================================================
  */
-@Autonomous(name = "Jett Auto (INOP)")
 public class JettPrimaryAuton_INOP extends LinearOpMode {
     private Robot robot;
     private Follower follower;

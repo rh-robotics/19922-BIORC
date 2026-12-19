@@ -61,7 +61,7 @@ public class DoubleShoot {
         schedule(sequential(
 
                 follow(follower, paths.path1()),
-                // Stop 1
+                // Stop 1 first shoot
                 instant(() -> {
                     robot.launcher.setLaunching(true);
                     robot.transfer.setRunning(true);
@@ -70,23 +70,29 @@ public class DoubleShoot {
                 instant(this::stopMechanisms),
 
                 follow(follower, paths.path2()),
-                // Stop 2
+                // Stop 2 - flower down
                 waitMs(1000),
+                instant(() -> {
+                    robot.ramp.rampDown();
+                }),
 
 
                 follow(follower, paths.path3()),
-                // Stop 3
+                // Stop 3 intake on at flower
                 instant(() -> {robot.intake.setRunning(true);}),
                 waitMs(1000),
                 instant(() -> {robot.intake.setRunning(false);}),
 
 
                 follow(follower, paths.path4()),
-                // Stop 4
+                // Stop 4 flower up
                 waitMs(1000),
+                instant(() -> {
+                    robot.ramp.rampUp();
+                }),
 
                 follow(follower, paths.path5()),
-                // Stop 5
+                // Stop 5 second shoot
                 instant(() -> {
                     robot.launcher.setLaunching(true);
                     robot.transfer.setRunning(true);
