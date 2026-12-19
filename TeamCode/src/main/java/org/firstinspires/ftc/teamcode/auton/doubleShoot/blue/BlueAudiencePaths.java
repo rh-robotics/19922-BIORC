@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.auton.doubleShoot;
+package org.firstinspires.ftc.teamcode.auton.doubleShoot.blue;
 import com.pedropathing.api.Paths;
 
 import com.pedropathing.api.PoseFactory;

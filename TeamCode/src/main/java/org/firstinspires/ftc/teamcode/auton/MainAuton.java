@@ -15,7 +15,6 @@ import com.pedropathing.ivy.Scheduler;
 @Autonomous(name = "Primary Auton")
 public class MainAuton extends OpMode {
     Robot robot;
-    Alliance alliance;
     private Follower follower;
     private String[] autons;
     private StartConfig[] positions;
@@ -23,8 +22,8 @@ public class MainAuton extends OpMode {
     // Menu Stuff
     private int autonIndex = 0;
     private int posIndex = 0;
-    private int step = 0;              // 0: picking auton, 1: picking position, 2: locked in
-    private boolean prevUp, prevDown, prevA, prevB;
+    private int step = 0;               // 0: picking auton, 1: picking position, 2: locked in
+    private boolean prevUp, prevDown, prevCircle, prevSquare;
 
     // Auton Classes
     DoubleShoot doubleShoot;
@@ -49,12 +48,12 @@ public class MainAuton extends OpMode {
         // edge detection: only react on the press, not while held
         boolean up = gamepad1.dpad_up && !prevUp;
         boolean down = gamepad1.dpad_down && !prevDown;
-        boolean a = gamepad1.a && !prevA;
-        boolean b = gamepad1.b && !prevB;
+        boolean a = gamepad1.circle && !prevCircle;
+        boolean b = gamepad1.circle && !prevSquare;
         prevUp = gamepad1.dpad_up;
         prevDown = gamepad1.dpad_down;
-        prevA = gamepad1.a;
-        prevB = gamepad1.b;
+        prevCircle = gamepad1.circle;
+        prevSquare = gamepad1.square;
 
         if (step == 0) {
             if (up)   autonIndex = (autonIndex - 1 + autons.length) % autons.length;
@@ -70,12 +69,12 @@ public class MainAuton extends OpMode {
         }
 
         if (step == 0) {
-            telemetry.addLine("SELECT AUTON  (dpad up/down, A = next)");
+            telemetry.addLine("SELECT AUTON  (dpad up/down, Circle = next)");
             for (int i = 0; i < autons.length; i++) {
                 telemetry.addLine((i == autonIndex ? ">> " : "   ") + autons[i]);
             }
         } else if (step == 1) {
-            telemetry.addLine("SELECT START POSITION  (dpad up/down, A = confirm, B = back)");
+            telemetry.addLine("SELECT START POSITION  (dpad up/down, Circle = confirm, Square = back)");
             for (int i = 0; i < positions.length; i++) {
                 telemetry.addLine((i == posIndex ? ">> " : "   ") + positions[i]);
             }

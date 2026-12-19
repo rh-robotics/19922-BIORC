@@ -6,6 +6,10 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.pedropathing.follower.Follower;
 
 import org.firstinspires.ftc.teamcode.auton.StartConfig;
+import org.firstinspires.ftc.teamcode.auton.doubleShoot.blue.BlueAudiencePaths;
+import org.firstinspires.ftc.teamcode.auton.doubleShoot.blue.BlueScreenPaths;
+import org.firstinspires.ftc.teamcode.auton.doubleShoot.red.RedAudiencePaths;
+import org.firstinspires.ftc.teamcode.auton.doubleShoot.red.RedScreenPaths;
 import org.firstinspires.ftc.teamcode.subsystems.Robot;
 
 public class DoubleShoot {
