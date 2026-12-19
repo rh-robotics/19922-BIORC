@@ -40,7 +40,7 @@ public class Robot {
         } else {
             forward = gamepad.left_stick_y;
             strafe = gamepad.left_stick_x;
-            turn = gamepad.right_stick_x;
+            turn = gamepad.right_stick_x*-1;
         }
 
         drive.updateTeleop(forward, strafe, turn);
@@ -55,7 +55,7 @@ public class Robot {
         intake.setReject(rejecting); // reject takes priority
 
         if (gamepad.crossWasPressed() && !intake.isRunning()) { // jerk back at end of intaking
-            transfer.jerkBack(0.02);
+            transfer.jerkBackThenPause(0.0001, 4); // let the launcher speed up before shooting
 
             // TODO: go past launching position to let balls drop through
         }
@@ -63,7 +63,7 @@ public class Robot {
         // set launcher
         boolean launching = launcher.getLaunching();
         if (gamepad.circle && !launching) {
-            transfer.jerkBack(0.3); // let the launcher speed up before shooting
+            transfer.jerkBackThenPause(0.0001, 4); // let the launcher speed up before shooting
             launcher.setLaunching(true);
         } else if ((gamepad.square && launching) || intake.isRunning()) { // not launching takes priority
             launcher.setLaunching(false);
