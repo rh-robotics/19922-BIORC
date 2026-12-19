@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.auton;
 
-import org.firstinspires.ftc.teamcode.auton.doubleShoot.*;
+import org.firstinspires.ftc.teamcode.auton.doubleShoot.DoubleShoot;
+import org.firstinspires.ftc.teamcode.auton.park.Park;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -27,6 +28,7 @@ public class MainAuton extends OpMode {
 
     // Auton Classes
     DoubleShoot doubleShoot;
+    Park park;
 
     @Override
     public void init() {
@@ -35,7 +37,7 @@ public class MainAuton extends OpMode {
         follower = Constants.create(hardwareMap);
 
         doubleShoot = new DoubleShoot(robot, follower);
-
+        park = new Park(robot, follower);
 
         autons = new String[]{"Double Shoot", "Park"};
         positions = new StartConfig[]{StartConfig.RED_AUDIENCE, StartConfig.RED_SCREEN, StartConfig.BLUE_AUDIENCE, StartConfig.BLUE_SCREEN};
@@ -89,9 +91,19 @@ public class MainAuton extends OpMode {
 
     @Override
     public void start() {
-        if (autons[autonIndex].equals("Double Shoot")) {
-            doubleShoot.setStartConfig(positions[posIndex]);
-            doubleShoot.runDoubleShoot();
+        switch (autons[autonIndex]) {
+            case "Double Shoot":
+                doubleShoot.setStartConfig(positions[posIndex]);
+                doubleShoot.runDoubleShoot();
+                break;
+
+            case "Park":
+                park.setStartConfig(positions[posIndex]);
+                park.runPark();
+                break;
+
+            default:
+                break;
         }
     }
 

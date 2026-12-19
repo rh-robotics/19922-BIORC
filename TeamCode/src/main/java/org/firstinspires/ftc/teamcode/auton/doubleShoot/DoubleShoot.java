@@ -11,6 +11,7 @@ import org.firstinspires.ftc.teamcode.auton.doubleShoot.blue.BlueScreenPaths;
 import org.firstinspires.ftc.teamcode.auton.doubleShoot.red.RedAudiencePaths;
 import org.firstinspires.ftc.teamcode.auton.doubleShoot.red.RedScreenPaths;
 import org.firstinspires.ftc.teamcode.subsystems.Robot;
+import org.firstinspires.ftc.teamcode.subsystems.RobotConstants;
 
 public class DoubleShoot {
     Robot robot;
@@ -39,7 +40,7 @@ public class DoubleShoot {
     // Pathing Methods
     private void redAudience() {
         RedAudiencePaths paths = new RedAudiencePaths();
-        follower.setPose(paths.start);
+        follower.setPose(RobotConstants.RED_AUDIENCE_START_POSE);
 
         schedule(sequential(
                 follow(follower, paths.path1()) ,
@@ -51,7 +52,7 @@ public class DoubleShoot {
     }
     private void redScreen() {
         RedScreenPaths paths = new RedScreenPaths();
-        follower.setPose(paths.start);
+        follower.setPose(RobotConstants.RED_SCREEN_START_POSE);
 
         schedule(sequential(
                 follow(follower, paths.path1()) ,
@@ -63,7 +64,7 @@ public class DoubleShoot {
     }
     private void blueAudience() {
         BlueAudiencePaths paths = new BlueAudiencePaths();
-        follower.setPose(paths.start);
+        follower.setPose(RobotConstants.BLUE_AUDIENCE_START_POSE);
 
         schedule(sequential(
                 follow(follower, paths.path1()) ,
@@ -75,7 +76,7 @@ public class DoubleShoot {
     }
     private void blueScreen() {
         BlueScreenPaths paths = new BlueScreenPaths();
-        follower.setPose(paths.start);
+        follower.setPose(RobotConstants.BLUE_SCREEN_START_POSE);
 
         schedule(sequential(
                 follow(follower, paths.path1()) ,
