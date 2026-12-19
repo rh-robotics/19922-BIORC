@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.auton;
 
 import org.firstinspires.ftc.teamcode.auton.doubleShoot.DoubleShoot;
 import org.firstinspires.ftc.teamcode.auton.park.Park;
+import org.firstinspires.ftc.teamcode.auton.singleShot.SingleShot;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -30,6 +31,7 @@ public class PrimaryAuton extends OpMode {
     // Auton Classes
     DoubleShoot doubleShoot;
     Park park;
+    SingleShot singleShot;
 
     @Override
     public void init() {
@@ -39,8 +41,9 @@ public class PrimaryAuton extends OpMode {
 
         doubleShoot = new DoubleShoot(robot, follower);
         park = new Park(robot, follower);
+        singleShot = new SingleShot(robot, follower);
 
-        autons = new String[]{"Double Shoot", "Park"};
+        autons = new String[]{"Double Shoot", "Single Shot", "Park"};
         positions = new StartConfig[]{StartConfig.RED_AUDIENCE, StartConfig.RED_SCREEN, StartConfig.BLUE_AUDIENCE, StartConfig.BLUE_SCREEN};
 
         Scheduler.reset();
@@ -77,12 +80,12 @@ public class PrimaryAuton extends OpMode {
                 telemetry.addLine((i == autonIndex ? ">> " : "   ") + autons[i]);
             }
         } else if (step == 1) {
-            telemetry.addLine("SELECT START POSITION  (dpad up/down, Circle = confirm, Left Bumer = back)");
+            telemetry.addLine("SELECT START POSITION  (dpad up/down, Right Bumper = confirm, Left Bumper = back)");
             for (int i = 0; i < positions.length; i++) {
                 telemetry.addLine((i == posIndex ? ">> " : "   ") + positions[i]);
             }
         } else {
-            telemetry.addLine("READY ✔  (B to change)");
+            telemetry.addLine("READY ✔  (Left Bumper to change)");
             telemetry.addData("Auton", autons[autonIndex]);
             telemetry.addData("Starting Position", positions[posIndex]);
         }
@@ -95,12 +98,17 @@ public class PrimaryAuton extends OpMode {
         switch (autons[autonIndex]) {
             case "Double Shoot":
                 doubleShoot.setStartConfig(positions[posIndex]);
-                doubleShoot.runDoubleShoot();
+                doubleShoot.run();
+                break;
+
+            case "Single Shot":
+                singleShot.setStartConfig(positions[posIndex]);
+                singleShot.run();
                 break;
 
             case "Park":
                 park.setStartConfig(positions[posIndex]);
-                park.runPark();
+                park.run();
                 break;
 
             default:

@@ -31,7 +31,7 @@ public class DoubleShoot {
     }
 
     // Main Run Function
-    public void runDoubleShoot() {
+    public void run() {
         switch (startConfig) {
             case RED_AUDIENCE:      redAudience(); break;
             case RED_SCREEN:        redScreen(); break;
@@ -47,21 +47,34 @@ public class DoubleShoot {
         follower.setPose(RobotConstants.RED_AUDIENCE_START_POSE);
 
         schedule(sequential(
-                follow(follower, paths.path1()) ,
-                follow(follower, paths.path2()),
-                follow(follower, paths.path3()),
-                follow(follower, paths.path4()),
-                follow(follower, paths.path5())
-        ));
-    }
-    private void redScreen() {
-        RedScreenPaths paths = new RedScreenPaths();
-        follower.setPose(RobotConstants.RED_SCREEN_START_POSE);
-
-        schedule(sequential(
+                instant(() -> {robot.ramp.rampDown();}),
 
                 follow(follower, paths.path1()),
-                // Stop 1 first shoot
+                instant(() -> {
+                    robot.launcher.setLaunching(true);
+                    robot.transfer.setRunning(true);
+                }),
+                waitMs(6000),
+                instant(this::stopMechanisms),
+                instant(() -> {
+                    robot.ramp.rampDown();
+                }),
+
+                follow(follower, paths.path2()),
+                waitMs(1000),
+
+                follow(follower, paths.path3()),
+                instant(() -> {robot.intake.setRunning(true);}),
+                waitMs(1000),
+                instant(() -> {robot.intake.setRunning(false);}),
+
+                follow(follower, paths.path4()),
+                waitMs(1000),
+                instant(() -> {
+                    robot.ramp.rampUp();
+                }),
+
+                follow(follower, paths.path5()),
                 instant(() -> {
                     robot.launcher.setLaunching(true);
                     robot.transfer.setRunning(true);
@@ -69,17 +82,39 @@ public class DoubleShoot {
                 waitMs(3000),
                 instant(this::stopMechanisms),
 
+                follow(follower, paths.path6())
+
+        ));
+    }
+    private void redScreen() {
+        RedScreenPaths paths = new RedScreenPaths();
+        follower.setPose(RobotConstants.RED_SCREEN_START_POSE);
+
+        schedule(sequential(
+                instant(() -> {
+                    robot.launcher.setLaunching(true);
+                }),
+                follow(follower, paths.path1()),
+                // Stop 1 first shoot
+
+                instant(() -> {
+                    robot.transfer.setRunning(true);
+                    robot.intake.setRunning(true);
+                }),
+                waitMs(6000),
+                instant(this::stopMechanisms),
+
                 follow(follower, paths.path2()),
                 // Stop 2 - flower down
-                waitMs(1000),
                 instant(() -> {
                     robot.ramp.rampDown();
+                    robot.intake.setRunning(true);
                 }),
+                waitMs(1000),
 
 
                 follow(follower, paths.path3()),
                 // Stop 3 intake on at flower
-                instant(() -> {robot.intake.setRunning(true);}),
                 waitMs(1000),
                 instant(() -> {robot.intake.setRunning(false);}),
 

@@ -10,7 +10,7 @@ import org.firstinspires.ftc.teamcode.subsystems.RobotConstants;
 public class RedScreenPaths {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = RobotConstants.BLUE_AUDIENCE_START_POSE;
+    private final Pose start = RobotConstants.RED_SCREEN_START_POSE;
     private final Pose firstShot = poseFactory.of(59.822, 8.2, 90);
     private final Pose firstShotControl1 = poseFactory.of(23.4269, 39.794, 0);
     private final Pose flowerApproachStart = poseFactory.of(59.822, 8.2, 90);

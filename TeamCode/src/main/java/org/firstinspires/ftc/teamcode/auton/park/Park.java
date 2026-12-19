@@ -29,7 +29,7 @@ public class Park {
     }
 
     // Main Run Function
-    public void runPark() {
+    public void run() {
         switch (startConfig) {
             case RED_AUDIENCE:      redAudience(); break;
             case RED_SCREEN:        redScreen(); break;
@@ -45,7 +45,9 @@ public class Park {
         follower.setPose(RobotConstants.RED_AUDIENCE_START_POSE);
 
         schedule(sequential(
-
+            follow(follower, paths.path1()),
+            follow(follower, paths.path2()),
+            follow(follower, paths.path3())
         ));
     }
     private void redScreen() {
@@ -69,7 +71,9 @@ public class Park {
         follower.setPose(RobotConstants.BLUE_SCREEN_START_POSE);
 
         schedule(sequential(
-
+                follow(follower, paths.path1()),
+                follow(follower, paths.path2()),
+                follow(follower, paths.path3())
         ));
     }
 }
