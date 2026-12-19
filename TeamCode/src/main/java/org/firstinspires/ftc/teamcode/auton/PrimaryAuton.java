@@ -8,7 +8,6 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.auton.pathing.PathLibrary;
 import org.firstinspires.ftc.teamcode.auton.pathing.blue.BlueBoxPaths;
-import org.firstinspires.ftc.teamcode.auton.pathing.red.RedBoxPaths;
 import org.firstinspires.ftc.teamcode.subsystems.Alliance;
 import org.firstinspires.ftc.teamcode.subsystems.Robot;
 import org.firstinspires.ftc.teamcode.subsystems.RobotConstants;
@@ -69,7 +68,7 @@ public class PrimaryAuton extends LinearOpMode {
 
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
-        follower.setPose(RobotConstants.RED_BOX_START_POSE); // CHANGE IF YOU CHANGE THE PATH LIBRARY
+        follower.setPose(RobotConstants.RED_SCREEN_START_POSE); // CHANGE IF YOU CHANGE THE PATH LIBRARY
 
         telemetry.addData("Paths loaded", paths.length);
         if (paths.length != EXPECTED_PATHS) {

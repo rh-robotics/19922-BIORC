@@ -1,21 +1,16 @@
-package org.firstinspires.ftc.teamcode.auton.pathing.blue;
-
-import static com.pedropathing.api.Paths.curve;
-import static com.pedropathing.api.Paths.line;
+package org.firstinspires.ftc.teamcode.auton.doubleShoot.blue;
 
 import com.pedropathing.api.Paths;
+
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 
-import org.firstinspires.ftc.teamcode.auton.pathing.PathLibrary;
-import org.firstinspires.ftc.teamcode.subsystems.RobotConstants;
-
-public class BlueLinePaths implements PathLibrary {
+public class BlueScreenPaths {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = RobotConstants.BLUE_LINE_START_POSE;
+    public final Pose start = poseFactory.of(9.5983, 81.1582, 0);
     private final Pose path1 = poseFactory.of(58.6998, 22.2927, 90);
     private final Pose path1Control1 = poseFactory.of(15.9857, 38.6896, 0);
     private final Pose point2Start = poseFactory.of(58.6998, 22.2927, 90);
@@ -26,8 +21,6 @@ public class BlueLinePaths implements PathLibrary {
     private final Pose point4Control1 = poseFactory.of(19.0078, 118.4763, 0);
     private final Pose point5Start = poseFactory.of(58.6009, 119.1746, 270);
     private final Pose point5 = poseFactory.of(9.5875, 111.0682, 180);
-
-    public Path[] paths = new Path[] {path1(), path2(), path3(), path4(), path5()};
 
     public Path path1() {
         return Paths.curve(start, path1Control1, path1).linear(start, path1);
@@ -47,9 +40,5 @@ public class BlueLinePaths implements PathLibrary {
 
     public Path path5() {
         return Paths.line(point5Start, point5).linear(point5Start, point5);
-    }
-
-    public Path[] getPaths() {
-        return paths;
     }
 }
