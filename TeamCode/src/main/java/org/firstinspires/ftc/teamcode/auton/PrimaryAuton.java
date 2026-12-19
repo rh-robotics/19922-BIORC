@@ -1,191 +1,117 @@
 package org.firstinspires.ftc.teamcode.auton;
 
-import com.pedropathing.follower.Follower;
-import com.pedropathing.paths.Path;
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.util.ElapsedTime;
+import org.firstinspires.ftc.teamcode.auton.doubleShoot.DoubleShoot;
+import org.firstinspires.ftc.teamcode.auton.park.Park;
 
-import org.firstinspires.ftc.teamcode.auton.pathing.PathLibrary;
-import org.firstinspires.ftc.teamcode.auton.pathing.blue.BlueBoxPaths;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+
 import org.firstinspires.ftc.teamcode.subsystems.Alliance;
 import org.firstinspires.ftc.teamcode.subsystems.Robot;
-import org.firstinspires.ftc.teamcode.subsystems.RobotConstants;
 import org.firstinspires.ftc.teamcode.subsystems.pedro.Constants;
+
+import com.pedropathing.follower.Follower;
 
 import com.pedropathing.ivy.Scheduler;
 
-import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-
-/*
- * ============================================================
- *  HOW THIS AUTO WORKS
- * ============================================================
- *  The robot runs in this order:
- *
- *    START stop        (before path 1)
- *    drive PATH 1      start box -> first shot
- *    STOP 1            shoot
- *    drive PATH 2      -> flower approach
- *    STOP 2            flower down
- *    drive PATH 3      -> into flower
- *    STOP 3            intake
- *    drive PATH 4      -> back out of flower
- *    STOP 4            flower up
- *    drive PATH 5      -> second shot
- *    STOP 5            shoot
- *    drive PATH 6      -> back to box
- *    END stop          (after path 6)
- *
- *  WHERE TO PUT THINGS:
- *    - The paths themselves go in your PathLibrary (e.g. BlueBoxPaths).
- *      getPaths() must return exactly 6 paths, in driving order.
- *    - Anything the robot should DO at a stop goes inside that stop's
- *      method below (startStop, stop1, stop2, ... endStop).
- *
- *  RULES FOR STOP CODE:
- *    - Use pause(ms) instead of sleep(ms). pause() keeps the robot
- *      holding its position while it waits.
- *    - Delete the pause(...) in a stop if you don't want it to wait.
- *    - Leave a stop empty if nothing should happen there.
- * ============================================================
- */
 @Autonomous(name = "Primary Auton")
-public class PrimaryAuton extends LinearOpMode {
-    private Robot robot;
+public class PrimaryAuton extends OpMode {
+    Robot robot;
     private Follower follower;
-    private Path[] paths;
+    private String[] autons;
+    private StartConfig[] positions;
 
-    private static final int EXPECTED_PATHS = 6;
+    // Menu Stuff
+    private int autonIndex = 0;
+    private int posIndex = 0;
+    private int step = 0;               // 0: picking auton, 1: picking position, 2: locked in
+    private boolean prevUp, prevDown, prevCircle, prevSquare;
+
+    // Auton Classes
+    DoubleShoot doubleShoot;
+    Park park;
 
     @Override
-    public void runOpMode() throws InterruptedException {
-        robot = new Robot(hardwareMap, telemetry, Alliance.RED);
+    public void init() {
+        robot = new Robot(hardwareMap, telemetry, Alliance.TESTING);
 
-        PathLibrary pathLibrary = new BlueBoxPaths(); // CHANGE THIS LINE TO CHANGE WHICH PATHS IT FOLLOWS
-        paths = pathLibrary.getPaths();
+        follower = Constants.create(hardwareMap);
+
+        doubleShoot = new DoubleShoot(robot, follower);
+        park = new Park(robot, follower);
+
+        autons = new String[]{"Double Shoot", "Park"};
+        positions = new StartConfig[]{StartConfig.RED_AUDIENCE, StartConfig.RED_SCREEN, StartConfig.BLUE_AUDIENCE, StartConfig.BLUE_SCREEN};
 
         Scheduler.reset();
-        follower = Constants.create(hardwareMap);
-        follower.setPose(RobotConstants.RED_SCREEN_START_POSE); // CHANGE IF YOU CHANGE THE PATH LIBRARY
+    }
 
-        telemetry.addData("Paths loaded", paths.length);
-        if (paths.length != EXPECTED_PATHS) {
-            telemetry.addLine("WARNING: expected " + EXPECTED_PATHS + " paths!");
+    @Override
+    public void init_loop() {
+        // edge detection: only react on the press, not while held
+        boolean up = gamepad1.dpad_up && !prevUp;
+        boolean down = gamepad1.dpad_down && !prevDown;
+        boolean a = gamepad1.circle && !prevCircle;
+        boolean b = gamepad1.circle && !prevSquare;
+        prevUp = gamepad1.dpad_up;
+        prevDown = gamepad1.dpad_down;
+        prevCircle = gamepad1.circle;
+        prevSquare = gamepad1.square;
+
+        if (step == 0) {
+            if (up)   autonIndex = (autonIndex - 1 + autons.length) % autons.length;
+            if (down) autonIndex = (autonIndex + 1) % autons.length;
+            if (a)    step = 1;
+        } else if (step == 1) {
+            if (up)   posIndex = (posIndex - 1 + positions.length) % positions.length;
+            if (down) posIndex = (posIndex + 1) % positions.length;
+            if (a)    { step = 2;}
+            if (b)    step = 0;
+        } else {
+            if (b)    step = 1;
         }
-        telemetry.addLine("Ready");
-        telemetry.update();
 
-        waitForStart();
+        if (step == 0) {
+            telemetry.addLine("SELECT AUTON  (dpad up/down, Circle = next)");
+            for (int i = 0; i < autons.length; i++) {
+                telemetry.addLine((i == autonIndex ? ">> " : "   ") + autons[i]);
+            }
+        } else if (step == 1) {
+            telemetry.addLine("SELECT START POSITION  (dpad up/down, Circle = confirm, Square = back)");
+            for (int i = 0; i < positions.length; i++) {
+                telemetry.addLine((i == posIndex ? ">> " : "   ") + positions[i]);
+            }
+        } else {
+            telemetry.addLine("READY ✔  (B to change)");
+            telemetry.addData("Auton", autons[autonIndex]);
+            telemetry.addData("Starting Position", positions[posIndex]);
+        }
 
-        // ---------- THE SEQUENCE (you shouldn't need to edit this) ----------
-        startStop();
-
-        drivePath(1);
-        stop1();
-
-        drivePath(2);
-        stop2();
-
-        drivePath(3);
-        stop3();
-
-        drivePath(4);
-        stop4();
-
-        drivePath(5);
-        stop5();
-
-        drivePath(6);
-        endStop();
-
-        stopMechanisms(); // everything off at the end
+        super.init_loop();
     }
 
-    // ============================================================
-    //  STOPS — PUT ROBOT ACTIONS IN HERE
-    // ============================================================
+    @Override
+    public void start() {
+        switch (autons[autonIndex]) {
+            case "Double Shoot":
+                doubleShoot.setStartConfig(positions[posIndex]);
+                doubleShoot.runDoubleShoot();
+                break;
 
-    /** Runs BEFORE path 1. */
-    private void startStop() {
-        // nothing yet
-    }
+            case "Park":
+                park.setStartConfig(positions[posIndex]);
+                park.runPark();
+                break;
 
-    /** Runs BETWEEN path 1 and path 2 (at first shot). */
-    private void stop1() {
-        robot.launcher.setLaunching(true);
-        robot.transfer.setRunning(true);
-        pause(3000);
-        robot.launcher.setLaunching(false);
-        robot.transfer.setRunning(false);
-    }
-
-    /** Runs BETWEEN path 2 and path 3 (at flower approach). */
-    private void stop2() {
-        //down flower
-        pause(1000);
-    }
-
-    /** Runs BETWEEN path 3 and path 4 (inside flower). */
-    private void stop3() {
-        robot.intake.setRunning(true);
-        pause(1000);
-        robot.intake.setRunning(false);
-    }
-
-    /** Runs BETWEEN path 4 and path 5 (backed out of flower). */
-    private void stop4() {
-        //up flower
-        pause(1000);
-    }
-
-    /** Runs BETWEEN path 5 and path 6 (at second shot). */
-    private void stop5() {
-        robot.launcher.setLaunching(true);
-        robot.transfer.setRunning(true);
-        pause(3000);
-        robot.launcher.setLaunching(false);
-        robot.transfer.setRunning(false);
-    }
-
-    /** Runs AFTER path 6 (parked in box). */
-    private void endStop() {
-        // nothing yet
-    }
-
-    // ============================================================
-    //  HELPERS — you shouldn't need to edit below here
-    // ============================================================
-
-    /** Drives path number n (1 to 6) and waits until it's done. */
-    private void drivePath(int n) {
-        if (!opModeIsActive() || n > paths.length) return;
-
-        schedule(follow(follower, paths[n - 1])); // paths[] starts at 0, so path 1 is paths[0]
-
-        // do/while so the command runs at least once before checking if it's done
-        do {
-            follower.update();
-            Scheduler.execute();
-            telemetry.addData("Driving path", "%d / %d", n, paths.length);
-            telemetry.update();
-        } while (opModeIsActive() && follower.mode() == Follower.Mode.FOLLOW);
-    }
-
-    /** Waits ms milliseconds while keeping the robot holding position. Use instead of sleep(). */
-    private void pause(long ms) {
-        ElapsedTime timer = new ElapsedTime();
-        while (opModeIsActive() && timer.milliseconds() < ms) {
-            follower.update();
-            Scheduler.execute();
+            default:
+                break;
         }
     }
 
-    /** Turns off launcher, intake, and transfer. */
-    private void stopMechanisms() {
-        robot.launcher.setLaunching(false);
-        robot.intake.setRunning(false);
-        robot.transfer.setRunning(false);
+    @Override
+    public void loop() {
+        follower.update();
+        Scheduler.execute();
     }
 }
+
