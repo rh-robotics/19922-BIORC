@@ -7,12 +7,15 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.subsystems.Alliance;
+import org.firstinspires.ftc.teamcode.subsystems.Launcher;
 import org.firstinspires.ftc.teamcode.subsystems.Robot;
 import org.firstinspires.ftc.teamcode.subsystems.pedro.Constants;
 
 import com.pedropathing.follower.Follower;
 
 import com.pedropathing.ivy.Scheduler;
+import com.qualcomm.robotcore.util.ElapsedTime;
+
 @Autonomous(name = "Primary Auton")
 public class MainAuton extends OpMode {
     Robot robot;
@@ -111,6 +114,19 @@ public class MainAuton extends OpMode {
     public void loop() {
         follower.update();
         Scheduler.execute();
+    }
+
+    private pause(int ms) {
+        ElapsedTime timer = new ElapsedTime();
+        while (opModeIsActive() && timer.milliseconds() < ms) {
+            follower.update();
+            Scheduler.execute();
+        }
+    }
+    private void stopMechanisms() {
+        robot.launcher.setLaunching(false);
+        robot.intake.setRunning(false);
+        robot.transfer.setRunning(false);
     }
 }
 
