@@ -47,7 +47,7 @@ public class Intake {
 
     public void update() {
         if (rejecting || timer.time(TimeUnit.SECONDS) < jerkBackTime) {
-            intake.setPower(0);
+            intake.setPower(-1);
         } else if (running) {
             intake.setPower(1);
         } else {
