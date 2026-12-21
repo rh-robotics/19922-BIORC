@@ -18,7 +18,18 @@ public class Robot {
     public Camera camera;
     public Ramp ramp;
 
-    public Robot(HardwareMap hardwareMap, Telemetry telemetry) {
+    public Robot(HardwareMap hardwareMap, Telemetry telemetry, Alliance alliance) {
+        intake = new Intake(hardwareMap);
+        launcher = new Launcher(hardwareMap);
+        transfer = new Transfer(hardwareMap);
+        camera = new Camera(hardwareMap, telemetry);
+        drive = new DriveTrain(hardwareMap, RobotConstants.TESTING_START_POSE);
+        ramp = new Ramp(hardwareMap);
+
+        gameConstants = new GameConstants(alliance);
+    }
+
+    public Robot(HardwareMap hardwareMap, Telemetry telemetry) { // Init of Robot w/o Alliance
         intake = new Intake(hardwareMap);
         launcher = new Launcher(hardwareMap);
         transfer = new Transfer(hardwareMap);
