@@ -53,7 +53,7 @@ public class Robot {
         } else {
             forward = gamepad.left_stick_y;
             strafe = gamepad.left_stick_x;
-            turn = gamepad.right_stick_x*-1;
+            turn = -gamepad.right_stick_x;
         }
 
         drive.updateTeleop(forward, strafe, turn);
