@@ -65,16 +65,16 @@ public class PrimaryAuton extends OpMode {
         prevSquare = gamepad1.left_bumper;
 
         if (step == 0) {
-            if (up)   autonIndex = (autonIndex - 1 + autons.length) % autons.length;
-            if (down) autonIndex = (autonIndex + 1) % autons.length;
-            if (a)    step = 1;
+            if (up)   {autonIndex = (autonIndex - 1 + autons.length) % autons.length;}
+            if (down) {autonIndex = (autonIndex + 1) % autons.length;}
+            if (a)    {step = 1;}
         } else if (step == 1) {
-            if (up)   posIndex = (posIndex - 1 + positions.length) % positions.length;
-            if (down) posIndex = (posIndex + 1) % positions.length;
-            if (a)    { step = 2;}
-            if (b)    step = 0;
+            if (up)   {posIndex = (posIndex - 1 + positions.length) % positions.length;}
+            if (down) {posIndex = (posIndex + 1) % positions.length;}
+            if (a)    {step = 2;}
+            if (b)    {step = 0;}
         } else {
-            if (b)    step = 1;
+            if (b)    {step = 1;}
         }
 
         if (step == 0) {
