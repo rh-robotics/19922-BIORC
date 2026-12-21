@@ -103,11 +103,11 @@ public class Launcher {
     }
 
     public void setHood(int sel) {
-        hood.setPosition(.32); //todo this is hardcoded isint that fun!
+        hood.setPosition(RobotConstants.hoodPositions[sel]);
     }
 
     public void setHood(double pos) {
-        hood.setPosition(.32);//todo this is hardcoded isint that fun!
+        hood.setPosition(pos);
     }
 
     public void setSelector(int sel) {
