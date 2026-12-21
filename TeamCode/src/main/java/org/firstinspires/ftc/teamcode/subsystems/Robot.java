@@ -18,14 +18,16 @@ public class Robot {
     public Camera camera;
     public Ramp ramp;
 
-    public Robot(HardwareMap hardwareMap, Telemetry telemetry, Alliance alliance) {
+    public Robot(HardwareMap hardwareMap, Telemetry telemetry) {
         intake = new Intake(hardwareMap);
         launcher = new Launcher(hardwareMap);
         transfer = new Transfer(hardwareMap);
         camera = new Camera(hardwareMap, telemetry);
         drive = new DriveTrain(hardwareMap, RobotConstants.TESTING_START_POSE);
         ramp = new Ramp(hardwareMap);
+    }
 
+    public void setAlliance(Alliance alliance) {
         gameConstants = new GameConstants(alliance);
     }
 

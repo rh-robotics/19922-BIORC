@@ -12,7 +12,8 @@ public class PrimaryTeleOp extends OpMode {
 
     @Override
     public void init() {
-        robot = new Robot(hardwareMap, telemetry, Alliance.RED);
+        robot = new Robot(hardwareMap, telemetry);
+        robot.setAlliance(Alliance.TESTING);
     }
 
     @Override

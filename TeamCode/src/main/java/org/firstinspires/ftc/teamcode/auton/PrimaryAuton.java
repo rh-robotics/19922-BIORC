@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.subsystems.Alliance;
+import org.firstinspires.ftc.teamcode.subsystems.GameConstants;
 import org.firstinspires.ftc.teamcode.subsystems.Robot;
 import org.firstinspires.ftc.teamcode.subsystems.pedro.Constants;
 
@@ -25,7 +26,7 @@ public class PrimaryAuton extends OpMode {
     // Menu Stuff
     private int autonIndex = 0;
     private int posIndex = 0;
-    private int step = 0;               // 0: picking auton, 1: picking position, 2: locked in
+    private int step = 0;
     private boolean prevUp, prevDown, prevCircle, prevSquare;
 
     // Auton Classes
@@ -35,7 +36,7 @@ public class PrimaryAuton extends OpMode {
 
     @Override
     public void init() {
-        robot = new Robot(hardwareMap, telemetry, Alliance.TESTING);
+        robot = new Robot(hardwareMap, telemetry);
 
         follower = Constants.create(hardwareMap);
 
@@ -51,6 +52,8 @@ public class PrimaryAuton extends OpMode {
 
     @Override
     public void init_loop() {
+        // 0: picking auton, 1: picking position, 2: locked in
+
         // edge detection: only react on the press, not while held
         boolean up = gamepad1.dpad_up && !prevUp;
         boolean down = gamepad1.dpad_down && !prevDown;
@@ -86,8 +89,8 @@ public class PrimaryAuton extends OpMode {
             }
         } else {
             telemetry.addLine("READY ✔  (Left Bumper to change)");
-            telemetry.addData("Auton", autons[autonIndex]);
-            telemetry.addData("Starting Position", positions[posIndex]);
+            telemetry.addData("Auton: ", autons[autonIndex]);
+            telemetry.addData("Starting Position: ", positions[posIndex]);
         }
 
         super.init_loop();
@@ -95,6 +98,10 @@ public class PrimaryAuton extends OpMode {
 
     @Override
     public void start() {
+        if (positions[posIndex] == StartConfig.RED_SCREEN || positions[posIndex] == StartConfig.RED_AUDIENCE)
+        {robot.setAlliance(Alliance.RED);} else {robot.setAlliance(Alliance.BLUE);}
+
+
         switch (autons[autonIndex]) {
             case "Double Shoot":
                 doubleShoot.setStartConfig(positions[posIndex]);
