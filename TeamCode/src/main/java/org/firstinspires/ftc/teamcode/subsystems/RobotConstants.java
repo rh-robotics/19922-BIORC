@@ -15,8 +15,8 @@ public class RobotConstants {
     public static boolean lockLauncher = true;
     public static double[] ballSizePositions = new double[] {0.42};
     public static double selectorLockedPosition = 0.71; // just redundancy to make sure that if we accidentally set it to this it doesn't change
-    public static double[] launcherSpeeds = new double[] {0.0, 0.55};
-    public static double[] hoodPositions = new double[] {0.31};
+    public static double[] launcherSpeeds = new double[] {0.0, 0.565};
+    public static double[] hoodPositions = new double[] {0.33};
 
     // ramp
     public static double rampUpPosition = 1.0;

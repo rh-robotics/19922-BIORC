@@ -1,6 +1,9 @@
 package org.firstinspires.ftc.teamcode.auton.singleShot;
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
+import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import com.pedropathing.follower.Follower;
 
@@ -43,7 +46,21 @@ public class SingleShot {
         follower.setPose(RobotConstants.RED_AUDIENCE_START_POSE);
 
         schedule(sequential(
+                instant(() -> {
+                    robot.launcher.setLaunching(true);
+                }),
 
+                follow(follower, paths.path1()),
+
+                instant(() -> {
+                    robot.transfer.setRunning(true);
+                    robot.intake.setRunning(true);
+                }),
+                waitMs(6000),
+                instant(this::stopMechanisms),
+
+                follow(follower, paths.path2()),
+                follow(follower, paths.path3())
         ));
     }
     private void redScreen() {
@@ -67,7 +84,28 @@ public class SingleShot {
         follower.setPose(RobotConstants.BLUE_SCREEN_START_POSE);
 
         schedule(sequential(
+            instant(() -> {
+                robot.launcher.setLaunching(true);
+            }),
 
+            follow(follower, paths.path1()),
+
+            instant(() -> {
+                robot.transfer.setRunning(true);
+                robot.intake.setRunning(true);
+            }),
+            waitMs(6000),
+            instant(this::stopMechanisms),
+
+            follow(follower, paths.path2()),
+            follow(follower, paths.path3()),
+            follow(follower, paths.path4())
         ));
+    }
+
+    private void stopMechanisms() {
+        robot.launcher.setLaunching(false);
+        robot.intake.setRunning(false);
+        robot.transfer.setRunning(false);
     }
 }
