@@ -30,6 +30,12 @@ public class Intake {
         update();
     }
 
+    public void setRunning(boolean running) {
+        this.running = running;
+
+        update();
+    }
+
     public void setJerkBackTime(double time) {
         timer.reset();
         jerkBackTime = time;

@@ -1,28 +1,22 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import android.sax.StartElementListener;
-
 import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.sun.source.doctree.StartElementTree;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.subsystems.drivetrain.DriveTrain;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
-import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
-
-import java.util.List;
 
 public class Robot {
-    private GameConstants gameConstants;
-    private Intake intake;
-    private Launcher launcher;
-    private Transfer transfer;
+    public GameConstants gameConstants;
+    public Intake intake;
+    public Launcher launcher;
+    public Transfer transfer;
 //    private Turret turret;
-    private DriveTrain drive;
-    private Camera camera;
-    private Ramp ramp;
+    public DriveTrain drive;
+    public Camera camera;
+    public Ramp ramp;
 
     public Robot(HardwareMap hardwareMap, Telemetry telemetry, Alliance alliance) {
         intake = new Intake(hardwareMap);
@@ -32,6 +26,19 @@ public class Robot {
         drive = new DriveTrain(hardwareMap, RobotConstants.TESTING_START_POSE);
         ramp = new Ramp(hardwareMap);
 
+        gameConstants = new GameConstants(alliance);
+    }
+
+    public Robot(HardwareMap hardwareMap, Telemetry telemetry) { // Init of Robot w/o Alliance
+        intake = new Intake(hardwareMap);
+        launcher = new Launcher(hardwareMap);
+        transfer = new Transfer(hardwareMap);
+        camera = new Camera(hardwareMap, telemetry);
+        drive = new DriveTrain(hardwareMap, RobotConstants.TESTING_START_POSE);
+        ramp = new Ramp(hardwareMap);
+    }
+
+    public void setAlliance(Alliance alliance) {
         gameConstants = new GameConstants(alliance);
     }
 
@@ -46,7 +53,7 @@ public class Robot {
         } else {
             forward = gamepad.left_stick_y;
             strafe = gamepad.left_stick_x;
-            turn = gamepad.right_stick_x;
+            turn = -gamepad.right_stick_x;
         }
 
         drive.updateTeleop(forward, strafe, turn);
@@ -61,7 +68,7 @@ public class Robot {
         intake.setReject(rejecting); // reject takes priority
 
         if (gamepad.crossWasPressed() && !intake.isRunning()) { // jerk back at end of intaking
-            transfer.jerkBack(0.02);
+            transfer.jerkBackThenPause(0.0001, 6); // let the launcher speed up before shooting
 
             // TODO: go past launching position to let balls drop through
         }
@@ -69,7 +76,7 @@ public class Robot {
         // set launcher
         boolean launching = launcher.getLaunching();
         if (gamepad.circle && !launching) {
-            transfer.jerkBack(0.3); // let the launcher speed up before shooting
+            transfer.jerkBackThenPause(0.0001, 6); // let the launcher speed up before shooting
             launcher.setLaunching(true);
         } else if ((gamepad.square && launching) || intake.isRunning()) { // not launching takes priority
             launcher.setLaunching(false);
